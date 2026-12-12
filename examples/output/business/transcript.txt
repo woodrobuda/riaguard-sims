@@ -1,0 +1,1258 @@
+$ riaguard-sims run business --engine python
+# command: python -m riaguard
+# Full requests and responses are in result.json. Arrays are summarized here.
+
+Not financial advice. This is an educational reading of synthetic analysis from riaguard. riaguard and riaguard-sims analyze and alert only. They never place trades, never connect to a broker, and never recommend a security or a transaction. The people and businesses here are fictional. No real person, account, or market data is used. Choices about real money belong with the reader and, where appropriate, a qualified adviser.
+
+----- offline  data.fetch -----
+why: A business reading should not depend on a live market feed. The contract's fetch op stays on the synthetic fallback when the network is disallowed.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.fetch",
+  "args": {
+    "allow_network": false,
+    "ticker": "SYNTH"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.fetch",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "frame": {
+      "bars": 1500,
+      "close_first": 100.18103994509997,
+      "close_last": 119.4265359488287
+    },
+    "source": "synthetic (network disabled)"
+  }
+}
+narrative:
+The driver asked data.fetch with allow_network set to false. The CLI answered with `source="synthetic (network disabled)"` and a frame of 1500 bars. The contract uses that source string when the socket stays closed, and the frame is the library's own synthetic fallback, not a market download. The rest of this simulation uses the seeded series below, which are also generated inside riaguard.
+
+----- cash_prices  data.synthetic_prices -----
+why: The treasury-like cash sleeve is a seeded geometric path inside riaguard. The seed and the drift and volatility are fixed in the scenario file so the same CLI revision repeats it.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.synthetic_prices",
+  "args": {
+    "n": 504,
+    "seed": 11,
+    "mu": 0.00015,
+    "sigma": 0.0012,
+    "cycle_period": 60,
+    "cycle_amp": 0.0,
+    "start": "2022-01-03"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.synthetic_prices",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    },
+    "open": {
+      "len": 504,
+      "first": 100.01910495683485,
+      "last": 109.63860793292253
+    },
+    "high": {
+      "len": 504,
+      "first": 100.0403146412404,
+      "last": 109.64232696806575
+    },
+    "low": {
+      "len": 504,
+      "first": 99.9978952724293,
+      "last": 109.54267500565983
+    },
+    "close": {
+      "len": 504,
+      "first": 100.01910495683485,
+      "last": 109.54639404080305
+    },
+    "volume": {
+      "len": 504,
+      "first": 411377.0,
+      "last": 984176.0
+    }
+  }
+}
+narrative:
+riaguard built the treasury-like cash sleeve with data.synthetic_prices. The request fixed seed 11, 504 bars, mu 0.00015, sigma 0.0012, cycle_period 60, cycle_amp 0.0, starting 2022-01-03. Those are the only inputs. Nothing was read from a market feed.
+
+The response runs from 2022-01-03 to 2023-12-07, 504 closes. The first close is `close[0]=100.01910495683485` and the last close is `close[-1]=109.54639404080305`. Last divided by first, minus one, is 9.53%. That ratio is arithmetic on the closes the CLI returned.
+
+The scenario assigns a starting notional of $180,000.00 to this sleeve. Scaling the CLI index so the first close matches that notional puts the ending level at $197,145.84.
+
+----- reserves_prices  data.synthetic_prices -----
+why: The investment-reserve sleeve is a seeded geometric path inside riaguard. The seed and the drift and volatility are fixed in the scenario file so the same CLI revision repeats it.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.synthetic_prices",
+  "args": {
+    "n": 504,
+    "seed": 21,
+    "mu": 0.0004,
+    "sigma": 0.012,
+    "cycle_period": 60,
+    "cycle_amp": 0.0,
+    "start": "2022-01-03"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.synthetic_prices",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    },
+    "open": {
+      "len": 504,
+      "first": 100.47163681128723,
+      "last": 125.76994049401576
+    },
+    "high": {
+      "len": 504,
+      "first": 101.41485643295611,
+      "last": 126.41926355292324
+    },
+    "low": {
+      "len": 504,
+      "first": 99.52841718961834,
+      "last": 124.87196212971196
+    },
+    "close": {
+      "len": 504,
+      "first": 100.47163681128723,
+      "last": 125.52128518861944
+    },
+    "volume": {
+      "len": 504,
+      "first": 916474.0,
+      "last": 237029.0
+    }
+  }
+}
+narrative:
+riaguard built the investment-reserve sleeve with data.synthetic_prices. The request fixed seed 21, 504 bars, mu 0.0004, sigma 0.012, cycle_period 60, cycle_amp 0.0, starting 2022-01-03. Those are the only inputs. Nothing was read from a market feed.
+
+The response runs from 2022-01-03 to 2023-12-07, 504 closes. The first close is `close[0]=100.47163681128723` and the last close is `close[-1]=125.52128518861944`. Last divided by first, minus one, is 24.93%. That ratio is arithmetic on the closes the CLI returned.
+
+The scenario assigns a starting notional of $420,000.00 to this sleeve. Scaling the CLI index so the first close matches that notional puts the ending level at $524,714.65.
+
+----- inputs_prices  data.synthetic_prices -----
+why: The input-cost index is a seeded geometric path inside riaguard. The seed and the drift and volatility are fixed in the scenario file so the same CLI revision repeats it.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.synthetic_prices",
+  "args": {
+    "n": 504,
+    "seed": 31,
+    "mu": 5e-05,
+    "sigma": 0.016,
+    "cycle_period": 48,
+    "cycle_amp": 0.03,
+    "start": "2022-01-03"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.synthetic_prices",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    },
+    "open": {
+      "len": 504,
+      "first": 99.37448249572093,
+      "last": 194.1545815577987
+    },
+    "high": {
+      "len": 504,
+      "first": 100.58618382688822,
+      "last": 196.88646382342358
+    },
+    "low": {
+      "len": 504,
+      "first": 98.16278116455364,
+      "last": 191.47701636460772
+    },
+    "close": {
+      "len": 504,
+      "first": 99.37448249572093,
+      "last": 194.2088986302326
+    },
+    "volume": {
+      "len": 504,
+      "first": 148189.0,
+      "last": 252533.0
+    }
+  }
+}
+narrative:
+riaguard built the input-cost index with data.synthetic_prices. The request fixed seed 31, 504 bars, mu 5e-05, sigma 0.016, cycle_period 48, cycle_amp 0.03, starting 2022-01-03. Those are the only inputs. Nothing was read from a market feed.
+
+The response runs from 2022-01-03 to 2023-12-07, 504 closes. The first close is `close[0]=99.37448249572093` and the last close is `close[-1]=194.2088986302326`. Last divided by first, minus one, is 95.43%. That ratio is arithmetic on the closes the CLI returned.
+
+----- reserves_quality  quality.check_bars -----
+why: Before any metric, check whether the synthetic bars are internally consistent and how they sit on the approximate exchange calendar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "quality.check_bars",
+  "args": {
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "open": "<numbers len=504>",
+    "high": "<numbers len=504>",
+    "low": "<numbers len=504>",
+    "close": "<numbers len=504>",
+    "volume": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "quality.check_bars",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "rows": 504,
+    "duplicate_timestamps": 0,
+    "non_monotonic": false,
+    "nan_rows": 0,
+    "non_positive_price": 0,
+    "ohlc_inconsistent": 0,
+    "negative_volume": 0,
+    "suspect_bad_ticks": [],
+    "missing_sessions": [],
+    "unexpected_sessions": {
+      "len": 18,
+      "first": "2022-01-17"
+    },
+    "ok": true
+  }
+}
+narrative:
+quality.check_bars read the investment-reserve bars and reported `rows=504`, `ok=true`, `duplicate_timestamps=0`, `non_monotonic=false`, `nan_rows=0`, `non_positive_price=0`, `ohlc_inconsistent=0`, and `negative_volume=0`. It flagged 0 suspect bad ticks, 0 missing sessions, and 18 unexpected sessions (first dates: 2022-01-17, 2022-02-21, 2022-04-15, 2022-05-30, 2022-06-20). A synthetic business-day calendar still includes weekday exchange holidays, and the checker treats those dates as unexpected. That is the calendar, not a broken print. ok is about duplicates, order, missing numbers, non-positive prices, and OHLC consistency.
+
+----- cash_quality  quality.check_bars -----
+why: Before any metric, check whether the synthetic bars are internally consistent and how they sit on the approximate exchange calendar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "quality.check_bars",
+  "args": {
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "open": "<numbers len=504>",
+    "high": "<numbers len=504>",
+    "low": "<numbers len=504>",
+    "close": "<numbers len=504>",
+    "volume": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "quality.check_bars",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "rows": 504,
+    "duplicate_timestamps": 0,
+    "non_monotonic": false,
+    "nan_rows": 0,
+    "non_positive_price": 0,
+    "ohlc_inconsistent": 0,
+    "negative_volume": 0,
+    "suspect_bad_ticks": [],
+    "missing_sessions": [],
+    "unexpected_sessions": {
+      "len": 18,
+      "first": "2022-01-17"
+    },
+    "ok": true
+  }
+}
+narrative:
+quality.check_bars read the cash-sleeve bars and reported `rows=504`, `ok=true`, `duplicate_timestamps=0`, `non_monotonic=false`, `nan_rows=0`, `non_positive_price=0`, `ohlc_inconsistent=0`, and `negative_volume=0`. It flagged 0 suspect bad ticks, 0 missing sessions, and 18 unexpected sessions (first dates: 2022-01-17, 2022-02-21, 2022-04-15, 2022-05-30, 2022-06-20). A synthetic business-day calendar still includes weekday exchange holidays, and the checker treats those dates as unexpected. That is the calendar, not a broken print. ok is about duplicates, order, missing numbers, non-positive prices, and OHLC consistency.
+
+----- inputs_quality  quality.check_bars -----
+why: Before any metric, check whether the synthetic bars are internally consistent and how they sit on the approximate exchange calendar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "quality.check_bars",
+  "args": {
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "open": "<numbers len=504>",
+    "high": "<numbers len=504>",
+    "low": "<numbers len=504>",
+    "close": "<numbers len=504>",
+    "volume": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "quality.check_bars",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "rows": 504,
+    "duplicate_timestamps": 0,
+    "non_monotonic": false,
+    "nan_rows": 0,
+    "non_positive_price": 0,
+    "ohlc_inconsistent": 0,
+    "negative_volume": 0,
+    "suspect_bad_ticks": [],
+    "missing_sessions": [],
+    "unexpected_sessions": {
+      "len": 18,
+      "first": "2022-01-17"
+    },
+    "ok": true
+  }
+}
+narrative:
+quality.check_bars read the input-cost bars and reported `rows=504`, `ok=true`, `duplicate_timestamps=0`, `non_monotonic=false`, `nan_rows=0`, `non_positive_price=0`, `ohlc_inconsistent=0`, and `negative_volume=0`. It flagged 0 suspect bad ticks, 0 missing sessions, and 18 unexpected sessions (first dates: 2022-01-17, 2022-02-21, 2022-04-15, 2022-05-30, 2022-06-20). A synthetic business-day calendar still includes weekday exchange holidays, and the checker treats those dates as unexpected. That is the calendar, not a broken print. ok is about duplicates, order, missing numbers, non-positive prices, and OHLC consistency.
+
+----- cash_summary  metrics.summary -----
+why: The cash sleeve is the low-volatility synthetic path. Its summary says how noisy that reserve of operating money was in this scenario.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=504>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": 0.04654416651749771,
+    "vol": 0.018470086395891056,
+    "Sharpe": 2.4725265126802216,
+    "Sortino": 3.9224644679693768,
+    "Calmar": 5.2485500142904895,
+    "maxDD": -0.008868004761461656,
+    "maxDD_bars": 51,
+    "hit_rate": 0.5734126984126984,
+    "PSR0": 0.999734614154053
+  }
+}
+narrative:
+metrics.summary on the cash-sleeve returns reported `CAGR=0.04654416651749771`, `vol=0.018470086395891056`, `Sharpe=2.4725265126802216`, `Sortino=3.9224644679693768`, `Calmar=5.2485500142904895`, `maxDD=-0.008868004761461656`, `maxDD_bars=51`, `hit_rate=0.5734126984126984`, `PSR0=0.999734614154053`. In percent, CAGR is 4.65%, vol is 1.85%, and maxDD is -0.89%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target.
+
+----- reserve_summary  metrics.summary -----
+why: The reserve sleeve is the part of the scenario exposed to wider synthetic moves. The summary is the baseline before any overlay is discussed.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=504>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": 0.1177301087758913,
+    "vol": 0.17742240719008276,
+    "Sharpe": 0.716078073087843,
+    "Sortino": 1.026684890527221,
+    "Calmar": 0.37385144762338907,
+    "maxDD": -0.3149114695805335,
+    "maxDD_bars": 325,
+    "hit_rate": 0.5178571428571429,
+    "PSR0": 0.8430530764836848
+  }
+}
+narrative:
+metrics.summary on the reserve-sleeve returns reported `CAGR=0.1177301087758913`, `vol=0.17742240719008276`, `Sharpe=0.716078073087843`, `Sortino=1.026684890527221`, `Calmar=0.37385144762338907`, `maxDD=-0.3149114695805335`, `maxDD_bars=325`, `hit_rate=0.5178571428571429`, `PSR0=0.8430530764836848`. In percent, CAGR is 11.77%, vol is 17.74%, and maxDD is -31.49%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target.
+
+----- blend_summary  metrics.summary -----
+why: The owner in the scenario holds both sleeves at once. The blend is their dollar sum, and these returns are that combined path.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=504>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": 0.09685952837473821,
+    "vol": 0.12281015490764755,
+    "Sharpe": 0.8142603429417774,
+    "Sortino": 1.172066424478174,
+    "Calmar": 0.45153688074546305,
+    "maxDD": -0.21451077975032373,
+    "maxDD_bars": 301,
+    "hit_rate": 0.5158730158730159,
+    "PSR0": 0.8736754765779542
+  }
+}
+narrative:
+metrics.summary on the blended cash-plus-reserves returns reported `CAGR=0.09685952837473821`, `vol=0.12281015490764755`, `Sharpe=0.8142603429417774`, `Sortino=1.172066424478174`, `Calmar=0.45153688074546305`, `maxDD=-0.21451077975032373`, `maxDD_bars=301`, `hit_rate=0.5158730158730159`, `PSR0=0.8736754765779542`. In percent, CAGR is 9.69%, vol is 12.28%, and maxDD is -21.45%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target.
+
+----- reserve_drawdown  metrics.drawdown -----
+why: The summary reports the worst drawdown as one number. The drawdown series shows when that trough happened.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.drawdown",
+  "args": {
+    "returns": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.drawdown",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 504,
+      "first": 0.0,
+      "last": -0.016933231283414063
+    }
+  }
+}
+narrative:
+metrics.drawdown on the reserve sleeve returned one number per bar. The lowest value is `drawdown=-0.3149114695805335` on 2023-02-14, which is -31.49%. Each value is that bar's equity divided by the running peak, minus one. A later recovery does not erase the trough already recorded.
+
+----- blend_equity  metrics.equity_curve -----
+why: Compounding the blended returns shows how the combined synthetic sleeves finished relative to where they started, before any story about what to do next.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.equity_curve",
+  "args": {
+    "returns": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.equity_curve",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 504,
+      "first": 1.0,
+      "last": 1.2031008249864532
+    }
+  }
+}
+narrative:
+metrics.equity_curve on the blended sleeves starts at `equity[0]=1.0` and ends at `equity[503]=1.2031008249864532`. The curve compounds one plus each return. An ending value of 1.10 would mean the series grew 10 percent over the whole window, before any separate dollar withdrawal the driver applies outside this call.
+
+----- hedge  streaming.kalman_hedge -----
+why: The business in the scenario is exposed to an input-cost index and also holds investment reserves. A Kalman hedge regression estimates how the log reserve index moved with the log input-cost index, bar by bar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.kalman_hedge",
+  "args": {
+    "x": "<numbers len=504>",
+    "y": "<numbers len=504>",
+    "delta": 0.0001,
+    "r": 0.001
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.kalman_hedge",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "beta": {
+      "len": 504,
+      "first": 0.9570894996671605,
+      "last": 0.3697684018639632
+    },
+    "alpha": {
+      "len": 504,
+      "first": 0.20811291052063577,
+      "last": 2.884618534075328
+    },
+    "innovation": {
+      "len": 504,
+      "first": 4.609875466884139,
+      "last": -0.001998247069304071
+    },
+    "variance": {
+      "len": 504,
+      "first": 22.15305378700687,
+      "last": 0.004661930423485866
+    }
+  }
+}
+narrative:
+streaming.kalman_hedge estimated y = beta * x + alpha, with y the log of the reserve index and x the log of the input-cost index. The innovation is the one-bar forecast error using the prior beta and alpha, and variance is the variance of that error.
+
+Halfway through the sample, `beta=0.5080133862640602` and `alpha=1.9904895413300143`. On the last bar, `beta=0.3697684018639632`, `alpha=2.884618534075328`, `innovation=-0.001998247069304071`, and `variance=0.004661930423485866`. A beta near 1 would mean the two log indexes had been moving by similar amounts. A beta near 0 would mean the reserve log index had little estimated co-movement with the input-cost log index over the recent bars. This is a description of two synthetic series. It is not an instruction to hedge, to buy, or to sell.
+
+----- reserve_trend  streaming.kalman_trend -----
+why: A causal Kalman local-linear trend separates a slow level from a per-bar slope. The sign of the slope is a plain description of whether the log reserve index was rising or falling at that bar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.kalman_trend",
+  "args": {
+    "values": "<numbers len=504>",
+    "q_level": 0.0001,
+    "q_slope": 1e-06,
+    "r": 0.01
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.kalman_trend",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "level": {
+      "len": 504,
+      "first": 4.609875466884139,
+      "last": 4.83731419408069
+    },
+    "slope": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0021344903497859673
+    }
+  }
+}
+narrative:
+streaming.kalman_trend on the log reserve closes returned a level and a slope per bar. The last bar, 2023-12-07, has `level=4.83731419408069` and `slope=0.0021344903497859673`. The slope is negative on 218 bars after the first 20, out of 484, and the sign of the slope changes 12 times in that span. The last slope is rising. If that per-bar log slope persisted for 252 bars it would be about 53.79% in log terms. That annualisation is arithmetic on the CLI slope, not a separate metric, and the slope will not actually stay constant. A sign change is a change in the filter's estimated direction, which this report calls a regime shift of the synthetic reserve index. It is not a forecast that the next regime will match the last one.
+
+----- reserve_zscore  streaming.rolling_zscore -----
+why: A rolling z-score marks reserve returns that sit far from their own recent window. It is a description of the synthetic path, not a trading signal by itself.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.rolling_zscore",
+  "args": {
+    "values": "<numbers len=504>",
+    "n": 40
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.rolling_zscore",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 504,
+      "first": null
+    }
+  }
+}
+narrative:
+streaming.rolling_zscore used a window of 40 bars on reserve returns. Early bars are null until the window is full. 22 bars reached an absolute z-score of 2.0 or more. The largest absolute readings were: 2022-05-30 had z `z=-3.0729340697209033` on a reserve return of `return=-0.034283709678673446` (-3.43%); 2023-06-05 had z `z=-2.8152224117149824` on a reserve return of `return=-0.028886333689298382` (-2.89%); 2022-10-11 had z `z=-2.7160841953752666` on a reserve return of `return=-0.026140056722523064` (-2.61%). A large z-score means that bar's return was far from the recent window's own mean, in units of that window's standard deviation. It does not say what the owner should trade.
+
+----- overlay_signal  signals.compute -----
+why: An EMA cross compares a faster and a slower causal average of the reserve closes. The score is the fast average divided by the slow average, minus one. Direction flips when that score crosses zero, after the slow window has filled.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "signals.compute",
+  "args": {
+    "name": "ema_cross",
+    "params": "<numbers len=2>",
+    "close": "<numbers len=504>",
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ]
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "signals.compute",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "direction": {
+      "len": 504,
+      "first": 0.0,
+      "last": 1.0
+    },
+    "score": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0432642226529385
+    },
+    "features": {
+      "ema_fast": "<numbers len=504>",
+      "ema_slow": "<numbers len=504>"
+    },
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    }
+  }
+}
+narrative:
+signals.compute returned a direction, a score, and the two EMA levels on every bar. Counts of direction values: up 221, flat 80, down 203. The last finite score is `score=0.0432642226529385` with `direction=1.0`, `ema_fast=123.78049687103312`, and `ema_slow=118.64731309990589`. Direction is the sign of the score after the slow EMA has warmed up, and zero before that. A positive score means the fast average sat above the slow average on that bar.
+
+----- alerts  explain.alerts -----
+why: explain.alerts writes one record each time the signal's direction changes. The record stores the score, the threshold, the filter values, and a hash of the config. It does not send an order.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "explain.alerts",
+  "args": {
+    "symbol": "RESERVES",
+    "close": "<numbers len=504>",
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "signal": {
+      "name": "ema_cross",
+      "params": "<numbers len=2>"
+    },
+    "lookback_inputs": 5
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "explain.alerts",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "alerts": [
+      {
+        "ts": "2022-04-25T00:00:00+00:00",
+        "symbol": "RESERVES",
+        "signal": "ema_cross(20, 80)",
+        "event": "direction_change",
+        "from": 0,
+        "to": 1,
+        "threshold": 0.0,
+        "score": 0.003307836368319439,
+        "crossed": "up",
+        "features": {
+          "ema_fast": 105.61066664616402,
+          "ema_slow": 105.2624756011512
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362",
+        "config": {
+          "signal": {
+            "name": "ema_cross",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      },
+      {
+        "ts": "2022-06-21T00:00:00+00:00",
+        "symbol": "RESERVES",
+        "signal": "ema_cross(20, 80)",
+        "event": "direction_change",
+        "from": 1,
+        "to": -1,
+        "threshold": 0.0,
+        "score": -0.001098475130020704,
+        "crossed": "down",
+        "features": {
+          "ema_fast": 106.56456218249676,
+          "ema_slow": 106.6817494310739
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362",
+        "config": {
+          "signal": {
+            "name": "ema_cross",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      },
+      {
+        "ts": "2022-06-29T00:00:00+00:00",
+        "symbol": "RESERVES",
+        "signal": "ema_cross(20, 80)",
+        "event": "direction_change",
+        "from": -1,
+        "to": 1,
+        "threshold": 0.0,
+        "score": 0.0003789303796655208,
+        "crossed": "up",
+        "features": {
+          "ema_fast": 106.71761315654861,
+          "ema_slow": 106.67718992846737
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362",
+        "config": {
+          "signal": {
+            "name": "ema_cross",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      },
+      {
+        "ts": "2022-07-01T00:00:00+00:00",
+        "symbol": "RESERVES",
+        "signal": "ema_cross(20, 80)",
+        "event": "direction_change",
+        "from": 1,
+        "to": -1,
+        "threshold": 0.0,
+        "score": -0.0003244564772660885,
+        "crossed": "down",
+        "features": {
+          "ema_fast": 106.62004651749588,
+          "ema_slow": 106.65465130994394
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362",
+        "config": {
+          "signal": {
+            "name": "ema_cross",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      },
+      {
+        "ts": "2023-04-04T00:00:00+00:00",
+        "symbol": "RESERVES",
+        "signal": "ema_cross(20, 80)",
+        "event": "direction_change",
+        "from": -1,
+        "to": 1,
+        "threshold": 0.0,
+        "score": 2.3302387944124092e-05,
+        "crossed": "up",
+        "features": {
+          "ema_fast": 82.5742564506527,
+          "ema_slow": 82.57233231813157
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362",
+        "config": {
+          "signal": {
+            "name": "ema_cross",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      }
+    ]
+  }
+}
+narrative:
+explain.alerts returned 5 direction changes on symbol RESERVES. 3 crossed up and 2 crossed down. A change is recorded when today's direction differs from yesterday's. The score is the fast EMA divided by the slow EMA, minus one, and the threshold on this signal is zero, so an up-cross means that ratio moved from at or below 1 to above 1 (or left the warm-up flat state). A down-cross means the opposite. The filter values are stored on the alert so a reader can see the two averages that produced the score.
+
+On 2022-04-25T00:00:00+00:00 the ema_cross(20, 80) alert for RESERVES recorded `event="direction_change"`, `from=0`, `to=1`, `crossed="up"`, `score=0.003307836368319439`, `threshold=0.0`. Features at that bar: `ema_fast=105.61066664616402`, `ema_slow=105.2624756011512`. The config hash on the alert is `config_hash="de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+On 2022-06-21T00:00:00+00:00 the ema_cross(20, 80) alert for RESERVES recorded `event="direction_change"`, `from=1`, `to=-1`, `crossed="down"`, `score=-0.001098475130020704`, `threshold=0.0`. Features at that bar: `ema_fast=106.56456218249676`, `ema_slow=106.6817494310739`. The config hash on the alert is `config_hash="de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+On 2023-04-04T00:00:00+00:00 the ema_cross(20, 80) alert for RESERVES recorded `event="direction_change"`, `from=-1`, `to=1`, `crossed="up"`, `score=2.3302387944124092e-05`, `threshold=0.0`. Features at that bar: `ema_fast=82.5742564506527`, `ema_slow=82.57233231813157`. The config hash on the alert is `config_hash="de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+----- config_hash  explain.config_hash -----
+why: The same config can be hashed on its own. If the hash matches the alerts, the records belong to this request and not to some other parameter set.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "explain.config_hash",
+  "args": {
+    "config": {
+      "signal": {
+        "name": "ema_cross",
+        "params": "<numbers len=2>",
+        "threshold": 0.0,
+        "kind": "dsp"
+      }
+    }
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "explain.config_hash",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "config_hash": "de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"
+  }
+}
+narrative:
+explain.config_hash returned `config_hash="de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"` for the EMA config (name, params, threshold 0, kind dsp). The first alert's config_hash is `alert_config_hash="de00d6025676685ad5c08218a6b778194d717a3a6e24b265a6d34e471fa04362"`. They match, so the alerts were produced from that config.
+
+----- overlay_backtest  engine.run -----
+why: engine.run simulates holding the EMA direction when it is positive and holding nothing when it is not, with a one-bar delay and the scenario's cost model. The position is hypothetical. Nothing is sent to a broker.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.run",
+  "args": {
+    "close": "<numbers len=504>",
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "signal": {
+      "name": "ema_cross",
+      "params": "<numbers len=2>"
+    },
+    "mode": "long_flat",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "unit",
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.run",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "ema_cross(20, 80)",
+    "returns": {
+      "len": 504,
+      "first": 0.0,
+      "last": -0.001977064666005335
+    },
+    "gross": {
+      "len": 504,
+      "first": 0.0,
+      "last": -0.001977064666005335
+    },
+    "costs": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "position": {
+      "len": 504,
+      "first": 0.0,
+      "last": 1.0
+    },
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 504,
+      "first": 1.0,
+      "last": 1.4072139655905385
+    },
+    "stats": {
+      "strategy": "ema_cross(20, 80)",
+      "CAGR": 0.18626049651437793,
+      "vol": 0.12561834747002762,
+      "Sharpe": 1.4229003005945462,
+      "Sortino": 2.126917573018509,
+      "Calmar": 1.2805080316555086,
+      "maxDD": -0.14545828054945542,
+      "maxDD_bars": 256,
+      "hit_rate": 0.5727272727272728,
+      "PSR0": 0.9762332739296833,
+      "turnover": 2.5,
+      "exposure": 0.4365079365079365,
+      "cost_drag_bps_yr": 10.0
+    }
+  }
+}
+narrative:
+engine.run for the long-flat EMA overlay is named `strategy="ema_cross(20, 80)"`. It reported `CAGR=0.18626049651437793` (18.63%), `vol=0.12561834747002762` (12.56%), `Sharpe=1.4229003005945462`, `Sortino=2.126917573018509`, `Calmar=1.2805080316555086`, `maxDD=-0.14545828054945542` (-14.55%), `maxDD_bars=256`, `hit_rate=0.5727272727272728`, `exposure=0.4365079365079365`, `turnover=2.5`, and `cost_drag_bps_yr=10.0`. Exposure is the average absolute position. Turnover is the annualised sum of absolute position changes. cost_drag_bps_yr is the average simulated cost, scaled to basis points per year. The equity path is hypothetical research output. The engine does not place orders.
+
+----- hold_backtest  engine.run -----
+why: The same engine, costs, and delay, with a buy-and-hold signal, is the comparison path: stay invested in the synthetic reserve index the whole time.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.run",
+  "args": {
+    "close": "<numbers len=504>",
+    "index": [
+      "2022-01-03T00:00:00+00:00",
+      "2022-01-04T00:00:00+00:00",
+      "2022-01-05T00:00:00+00:00",
+      "2022-01-06T00:00:00+00:00",
+      "2022-01-07T00:00:00+00:00",
+      "2022-01-10T00:00:00+00:00",
+      "2022-01-11T00:00:00+00:00",
+      "2022-01-12T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "signal": {
+      "name": "buy_and_hold",
+      "params": []
+    },
+    "mode": "long_only",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "unit",
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.run",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "buy_and_hold",
+    "returns": {
+      "len": 504,
+      "first": 0.0,
+      "last": -0.001977064666005335
+    },
+    "gross": {
+      "len": 504,
+      "first": 0.0,
+      "last": -0.001977064666005335
+    },
+    "costs": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "position": {
+      "len": 504,
+      "first": 0.0,
+      "last": 1.0
+    },
+    "index": {
+      "len": 504,
+      "first": "2022-01-03T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 504,
+      "first": 1.0,
+      "last": 1.248830041605435
+    },
+    "stats": {
+      "strategy": "buy_and_hold",
+      "CAGR": 0.11751064496291708,
+      "vol": 0.17740207842969175,
+      "Sharpe": 0.7150327470010663,
+      "Sortino": 1.0250686785398293,
+      "Calmar": 0.37315454124120234,
+      "maxDD": -0.3149114695805342,
+      "maxDD_bars": 325,
+      "hit_rate": 0.5188866799204771,
+      "PSR0": 0.8426991901057599,
+      "turnover": 0.5,
+      "exposure": 0.998015873015873,
+      "cost_drag_bps_yr": 2.0
+    }
+  }
+}
+narrative:
+engine.run for the buy-and-hold is named `strategy="buy_and_hold"`. It reported `CAGR=0.11751064496291708` (11.75%), `vol=0.17740207842969175` (17.74%), `Sharpe=0.7150327470010663`, `Sortino=1.0250686785398293`, `Calmar=0.37315454124120234`, `maxDD=-0.3149114695805342` (-31.49%), `maxDD_bars=325`, `hit_rate=0.5188866799204771`, `exposure=0.998015873015873`, `turnover=0.5`, and `cost_drag_bps_yr=2.0`. Exposure is the average absolute position. Turnover is the annualised sum of absolute position changes. cost_drag_bps_yr is the average simulated cost, scaled to basis points per year. The equity path is hypothetical research output. The engine does not place orders.
+
+----- overlay_costs  costs.apply -----
+why: costs.apply itemises the per-side cost and the hypothetical cost of each position change the overlay made. It does not submit those changes.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "costs.apply",
+  "args": {
+    "commission_bps": 1.0,
+    "half_spread_bps": 1.0,
+    "slippage_bps": 2.0,
+    "vol_slippage_k": 0.0,
+    "borrow_bps_per_year": 0.0,
+    "periods_per_year": 252,
+    "dpos": "<numbers len=504>",
+    "position": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "costs.apply",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "per_side_bps": 4.0,
+    "trade_cost": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "holding_cost": {
+      "len": 504,
+      "first": 0.0,
+      "last": 0.0
+    }
+  }
+}
+narrative:
+costs.apply reported `per_side_bps=4.0`. That is commission plus half-spread plus slippage, in basis points of traded notional. Adding the trade_cost values the CLI returned gives 0.002000. Adding the holding_cost values gives 0.000000. Those sums are arithmetic on the CLI arrays. Holding cost is zero when the cost model has no borrow charge and the overlay does not go short. A cost figure is a research charge on a simulated position change, not a bill and not an order.
+
+----- input_period  spectral.dominant_period -----
+why: The input-cost series was generated with a planted cycle plus noise. dominant_period reads the whole sample with Welch's method and reports the strongest period inside the requested band. It describes the finished sample. It is not a causal forecast.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "spectral.dominant_period",
+  "args": {
+    "values": "<numbers len=504>",
+    "min_period": 10,
+    "max_period": 120
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "spectral.dominant_period",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "value": 64.0
+  }
+}
+narrative:
+spectral.dominant_period returned `value=64.0` bars. The generator planted a cycle of 48 bars with amplitude 0.03, plus Gaussian noise, so the estimated peak does not have to land on the planted period exactly. The estimate uses the whole sample. A reader looking at this number has already seen the future bars of this synthetic window. It is a description, not a live signal.
+
+----- input_filter_design  spectral.butter_lowpass -----
+why: butter_lowpass returns the coefficients of a Butterworth filter that keeps cycles longer than the cutoff and attenuates faster ones. The simulation then runs those coefficients through a causal IIR, which uses only current and past samples.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "spectral.butter_lowpass",
+  "args": {
+    "cutoff_period": 48,
+    "order": 2
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "spectral.butter_lowpass",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "b": {
+      "len": 3,
+      "first": 0.003916126660547369,
+      "last": 0.003916126660547369
+    },
+    "a": {
+      "len": 3,
+      "first": 1.0,
+      "last": 0.8310055893467575
+    }
+  }
+}
+narrative:
+spectral.butter_lowpass with cutoff_period 48 and order 2 returned b = [0.003916126660547369, 0.007832253321094738, 0.003916126660547369] and a = [1.0, -1.815341082704568, 0.8310055893467575]. These coefficients pass cycles longer than 48 bars more readily than shorter ones. They are filter weights, not prices and not position sizes.
+
+----- input_filter  streaming.iir -----
+why: streaming.iir applies the Butterworth coefficients one bar at a time. The last filtered value is a smoothed log level, not a price to trade.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.iir",
+  "args": {
+    "values": "<numbers len=504>",
+    "b": "<numbers len=3>",
+    "a": "<numbers len=3>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.iir",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 504,
+      "first": 4.598895365370707,
+      "last": 5.210801387071845
+    }
+  }
+}
+narrative:
+streaming.iir ran the Butterworth coefficients on the log input-cost index. The last raw log close is `log_close=5.268934376796269` and the last filtered value is `filtered=5.210801387071845`. The filter is causal: each output uses the current sample and earlier samples only. This simulation does not use the non-causal zero-phase smoother for any alert or hypothetical position.
+
+----- ai_status  ai.status -----
+why: The numeric alerts already carry their inputs. This call checks that the optional AI layer was not used to draft extra text.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "ai.status",
+  "args": {}
+}
+response:
+{
+  "ok": true,
+  "op": "ai.status",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "enabled": false,
+    "engine": "python"
+  }
+}
+narrative:
+ai.status reported `enabled=false` and `engine="python"`. The driver forces RIAGUARD_AI off for the subprocess, so the model explainer stays disabled and this write-up uses the numeric alerts only. Analysis calls do not depend on that switch.
+
+----- considerations -----
+- The scenario's planning note asks whether the cash sleeve covers 6 months of a $22,000.00 operating outflow. Scaling the CLI cash index to the starting notional leaves $197,145.84, about 8.96 months of that outflow. That is at least the figure written in the note. The comparison is against the note in this file, not a rule about how much cash a business should hold.
+- The reserve summary maxDD is `maxDD=-0.3149114695805335` (-31.49%). The planning note uses `reserve_drawdown_review=-0.15` as the drawdown at which this fictional owner wanted to re-read the reserve sleeve. The synthetic path reached that mark. Re-reading is not the same as selling. This tool will not turn the comparison into an order.
+- The last Kalman beta of reserves on input costs is `beta=0.3697684018639632`. That sits between zero and one, so the estimated co-movement at the end of this sample was partial rather than one-for-one. The number describes these two synthetic series only. A real business would bring its own books to an adviser rather than treat this beta as a hedge ratio to implement.
+- On this path the hypothetical long-flat overlay reported maxDD `maxDD=-0.14545828054945542` and CAGR `CAGR=0.18626049651437793`, against buy-and-hold maxDD `maxDD=-0.3149114695805342` and CAGR `CAGR=0.11751064496291708`. Overlay exposure was `exposure=0.4365079365079365` and cost drag was `cost_drag_bps_yr=10.0`. On this path the overlay's drawdown is milder and its CAGR is not lower. A single synthetic seed can come out either way. It is not evidence that the overlay should be adopted, and it is not a recommendation to change the reserve sleeve.
+- There were 5 EMA direction alerts. The first moved from `from=0` to `to=1` (`crossed="up"`) with `score=0.003307836368319439` against `threshold=0.0`. Each alert is a change in a research filter. The next step a person might take is to read the score, the two averages, and the config hash, and to ignore any urge to treat the word "crossed" as an instruction. No order was placed.
+- The input-cost dominant period came back as `value=64.0` bars. Someone planning purchases might use a cycle estimate as context for how lumpy a synthetic cost index looked. This estimate looked at the whole sample, so it is hindsight on fictional data. It does not say when to buy inputs.

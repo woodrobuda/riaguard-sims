@@ -1,0 +1,33 @@
+# Copyright 2026 Roy Woods
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riaguard-sims"
+version = "0.1.0"
+description = "Synthetic-data simulations that drive riaguard through its JSON CLI. Analysis and alerts only. Not financial advice."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Roy Woods"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+riaguard-sims = "riaguard_sims.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+riaguard_sims = ["specs/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "e2e: end-to-end runs that need the Python and Rust riaguard CLIs installed locally",
+]
+addopts = "-q"
