@@ -6,10 +6,12 @@ This note is committed before any alternative rule is scored. It does not change
 
 ## Seeds
 
-- Selection seed: `20261213`. Parameter choices use only paths drawn with this seed.
-- Holdout seed: `20261214`. Headline random-path results use only paths drawn with this seed.
-- The two seeds are different. The holdout seed is not used while a grid point is still being chosen.
-- The original published sample, seed `20261212`, is neither the selection seed nor the holdout seed.
+- Selection seed: `30100000`. Path i uses `30100000 + i` (200 paths, through `30100199`).
+- Holdout seed: `40100000`. Path i uses `40100000 + i` (1,000 paths, through `40100999`).
+- Those two ranges do not overlap. Neither overlaps the original published sample `20261212` through `20262211`.
+- The holdout range is not used while a grid point is still being chosen.
+
+The first draft of this file used `20261213` and `20261214`. Path i is `base + i`, so those bases collided with each other and with the published sample. This correction only separates the seeds. It is not a change chosen after seeing scores.
 
 ## How many paths
 
