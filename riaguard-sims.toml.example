@@ -1,0 +1,12 @@
+# Copyright 2026 Roy Woods
+# Copy to riaguard-sims.toml if the CLIs are not invoked with the defaults below.
+# Engine choice and command paths can also be set with environment variables or flags.
+# See docs/USER_MANUAL.md.
+
+engine = "python"
+
+[python]
+command = ["python", "-m", "riaguard"]
+
+[rust]
+command = ["riaguard"]

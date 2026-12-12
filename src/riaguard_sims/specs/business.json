@@ -1,0 +1,52 @@
+{
+  "id": "business",
+  "title": "Harborline Supply: cash, reserves, and input-cost exposure",
+  "persona": "Harborline Supply is a fictional small business, and the owner in this write-up is fictional. Dollar amounts are scenario assumptions, not a bank balance, a brokerage account, or anyone's books.",
+  "planning": {
+    "cash_notional": 180000,
+    "reserve_notional": 420000,
+    "monthly_operating_outflow": 22000,
+    "cash_months_target": 6,
+    "reserve_drawdown_review": -0.15
+  },
+  "series": {
+    "cash": {
+      "n": 504,
+      "seed": 11,
+      "mu": 0.00015,
+      "sigma": 0.0012,
+      "cycle_period": 60,
+      "cycle_amp": 0.0,
+      "start": "2022-01-03"
+    },
+    "reserves": {
+      "n": 504,
+      "seed": 21,
+      "mu": 0.0004,
+      "sigma": 0.012,
+      "cycle_period": 60,
+      "cycle_amp": 0.0,
+      "start": "2022-01-03"
+    },
+    "inputs": {
+      "n": 504,
+      "seed": 31,
+      "mu": 0.00005,
+      "sigma": 0.016,
+      "cycle_period": 48,
+      "cycle_amp": 0.03,
+      "start": "2022-01-03"
+    }
+  },
+  "costs": {
+    "commission_bps": 1.0,
+    "half_spread_bps": 1.0,
+    "slippage_bps": 2.0,
+    "vol_slippage_k": 0.0,
+    "borrow_bps_per_year": 0.0,
+    "periods_per_year": 252
+  },
+  "overlay": {"name": "ema_cross", "params": [20, 80], "mode": "long_flat"},
+  "zscore_window": 40,
+  "zscore_flag": 2.0
+}

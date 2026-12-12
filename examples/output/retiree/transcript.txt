@@ -1,0 +1,1191 @@
+$ riaguard-sims run retiree --engine python
+# command: python -m riaguard
+# Full requests and responses are in result.json. Arrays are summarized here.
+
+Not financial advice. This is an educational reading of synthetic analysis from riaguard. riaguard and riaguard-sims analyze and alert only. They never place trades, never connect to a broker, and never recommend a security or a transaction. The people and businesses here are fictional. No real person, account, or market data is used. Choices about real money belong with the reader and, where appropriate, a qualified adviser.
+
+----- calm_prices  data.synthetic_prices -----
+why: The first half of the fictional portfolio is a seeded path with a small positive drift and modest volatility. It is generated inside riaguard, not taken from a market.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.synthetic_prices",
+  "args": {
+    "n": 504,
+    "seed": 101,
+    "mu": 0.00045,
+    "sigma": 0.008,
+    "cycle_period": 60,
+    "cycle_amp": 0.0,
+    "start": "2019-01-02"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.synthetic_prices",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "index": {
+      "len": 504,
+      "first": "2019-01-02T00:00:00+00:00"
+    },
+    "open": {
+      "len": 504,
+      "first": 99.41459819305352,
+      "last": 107.37413971915943
+    },
+    "high": {
+      "len": 504,
+      "first": 99.87842922289498,
+      "last": 108.9966014985664
+    },
+    "low": {
+      "len": 504,
+      "first": 98.95076716321206,
+      "last": 107.02252396101693
+    },
+    "close": {
+      "len": 504,
+      "first": 99.41459819305352,
+      "last": 108.6449857404239
+    },
+    "volume": {
+      "len": 504,
+      "first": 188582.0,
+      "last": 423430.0
+    }
+  }
+}
+narrative:
+riaguard built the calm regime with data.synthetic_prices. The request fixed seed 101, 504 bars, mu 0.00045, sigma 0.008, cycle_period 60, cycle_amp 0.0, starting 2019-01-02. Those are the only inputs. Nothing was read from a market feed.
+
+The response runs from 2019-01-02 to 2020-12-07, 504 closes. The first close is `close[0]=99.41459819305352` and the last close is `close[-1]=108.6449857404239`. Last divided by first, minus one, is 9.28%. That ratio is arithmetic on the closes the CLI returned.
+
+----- stress_prices  data.synthetic_prices -----
+why: The second half uses a different seed, a negative drift, and a wider volatility. Its start date is the day after the calm series ends, so the stitched calendar keeps moving forward. The file's other stress parameters stay fixed.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "data.synthetic_prices",
+  "args": {
+    "n": 504,
+    "seed": 202,
+    "mu": -0.00015,
+    "sigma": 0.022,
+    "cycle_period": 40,
+    "cycle_amp": 0.02,
+    "start": "2020-12-08"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "data.synthetic_prices",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "index": {
+      "len": 504,
+      "first": "2020-12-08T00:00:00+00:00"
+    },
+    "open": {
+      "len": 504,
+      "first": 104.0506743431999,
+      "last": 50.97703382823313
+    },
+    "high": {
+      "len": 504,
+      "first": 104.21680430527627,
+      "last": 52.03103501550221
+    },
+    "low": {
+      "len": 504,
+      "first": 103.88454438112353,
+      "last": 50.795857867395576
+    },
+    "close": {
+      "len": 504,
+      "first": 104.0506743431999,
+      "last": 51.849859054664655
+    },
+    "volume": {
+      "len": 504,
+      "first": 774034.0,
+      "last": 438175.0
+    }
+  }
+}
+narrative:
+riaguard built the stressed regime with data.synthetic_prices. The request fixed seed 202, 504 bars, mu -0.00015, sigma 0.022, cycle_period 40, cycle_amp 0.02, starting 2020-12-08. Those are the only inputs. Nothing was read from a market feed.
+
+The response runs from 2020-12-08 to 2022-11-11, 504 closes. The first close is `close[0]=104.0506743431999` and the last close is `close[-1]=51.849859054664655`. Last divided by first, minus one, is -50.17%. That ratio is arithmetic on the closes the CLI returned.
+
+----- calm_quality  quality.check_bars -----
+why: Each regime is checked on its own before the driver stitches them. A stitch should not hide a bad bar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "quality.check_bars",
+  "args": {
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "open": "<numbers len=504>",
+    "high": "<numbers len=504>",
+    "low": "<numbers len=504>",
+    "close": "<numbers len=504>",
+    "volume": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "quality.check_bars",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "rows": 504,
+    "duplicate_timestamps": 0,
+    "non_monotonic": false,
+    "nan_rows": 0,
+    "non_positive_price": 0,
+    "ohlc_inconsistent": 0,
+    "negative_volume": 0,
+    "suspect_bad_ticks": [],
+    "missing_sessions": [],
+    "unexpected_sessions": {
+      "len": 16,
+      "first": "2019-01-21"
+    },
+    "ok": true
+  }
+}
+narrative:
+quality.check_bars read the calm-regime bars and reported `rows=504`, `ok=true`, `duplicate_timestamps=0`, `non_monotonic=false`, `nan_rows=0`, `non_positive_price=0`, `ohlc_inconsistent=0`, and `negative_volume=0`. It flagged 0 suspect bad ticks, 0 missing sessions, and 16 unexpected sessions (first dates: 2019-01-21, 2019-02-18, 2019-04-19, 2019-05-27, 2019-07-04). A synthetic business-day calendar still includes weekday exchange holidays, and the checker treats those dates as unexpected. That is the calendar, not a broken print. ok is about duplicates, order, missing numbers, non-positive prices, and OHLC consistency.
+
+----- stress_quality  quality.check_bars -----
+why: Each regime is checked on its own before the driver stitches them. A stitch should not hide a bad bar.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "quality.check_bars",
+  "args": {
+    "index": [
+      "2020-12-08T00:00:00+00:00",
+      "2020-12-09T00:00:00+00:00",
+      "2020-12-10T00:00:00+00:00",
+      "2020-12-11T00:00:00+00:00",
+      "2020-12-14T00:00:00+00:00",
+      "2020-12-15T00:00:00+00:00",
+      "2020-12-16T00:00:00+00:00",
+      "2020-12-17T00:00:00+00:00",
+      "... 496 more"
+    ],
+    "open": "<numbers len=504>",
+    "high": "<numbers len=504>",
+    "low": "<numbers len=504>",
+    "close": "<numbers len=504>",
+    "volume": "<numbers len=504>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "quality.check_bars",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "rows": 504,
+    "duplicate_timestamps": 0,
+    "non_monotonic": false,
+    "nan_rows": 0,
+    "non_positive_price": 0,
+    "ohlc_inconsistent": 0,
+    "negative_volume": 0,
+    "suspect_bad_ticks": [],
+    "missing_sessions": [],
+    "unexpected_sessions": {
+      "len": 17,
+      "first": "2020-12-25"
+    },
+    "ok": true
+  }
+}
+narrative:
+quality.check_bars read the stressed-regime bars and reported `rows=504`, `ok=true`, `duplicate_timestamps=0`, `non_monotonic=false`, `nan_rows=0`, `non_positive_price=0`, `ohlc_inconsistent=0`, and `negative_volume=0`. It flagged 0 suspect bad ticks, 0 missing sessions, and 17 unexpected sessions (first dates: 2020-12-25, 2021-01-01, 2021-01-18, 2021-02-15, 2021-04-02). A synthetic business-day calendar still includes weekday exchange holidays, and the checker treats those dates as unexpected. That is the calendar, not a broken print. ok is about duplicates, order, missing numbers, non-positive prices, and OHLC consistency.
+
+----- market_summary  metrics.summary -----
+why: These are the stitched synthetic market returns, with no dollars taken out. They are the baseline the withdrawal paths are compared with.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=1007>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": -0.14108531915573186,
+    "vol": 0.27016119494954344,
+    "Sharpe": -0.42754671082125956,
+    "Sortino": -0.5834313331998671,
+    "Calmar": -0.21108551665702444,
+    "maxDD": -0.6683799125118084,
+    "maxDD_bars": 436,
+    "hit_rate": 0.5014895729890765,
+    "PSR0": 0.1962802236714401
+  }
+}
+narrative:
+The driver stitched 504 calm closes to the stressed closes after scaling the stressed path so it starts at the last calm close. The first stressed bar kept in the stitch is 2020-12-09 (bar 504), close `close=107.23525502391955`. The market-return series below is the close-to-close change of that stitch, with a leading 0. No withdrawal has been applied yet.
+
+metrics.summary on the stitched market returns, with no withdrawal reported `CAGR=-0.14108531915573186`, `vol=0.27016119494954344`, `Sharpe=-0.42754671082125956`, `Sortino=-0.5834313331998671`, `Calmar=-0.21108551665702444`, `maxDD=-0.6683799125118084`, `maxDD_bars=436`, `hit_rate=0.5014895729890765`, `PSR0=0.1962802236714401`. In percent, CAGR is -14.11%, vol is 27.02%, and maxDD is -66.84%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target.
+
+----- withdrawal_summary  metrics.summary -----
+why: The driver applies a fixed dollar withdrawal after each bar's market return, then asks riaguard for metrics on those withdrawal-adjusted returns. The dollar balance is bookkeeping in this driver. The Sharpe, drawdown, and related fields come from the CLI.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=1007>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": -0.18447519554632108,
+    "vol": 0.2701827791457023,
+    "Sharpe": -0.619187383840042,
+    "Sortino": -0.8376137595348374,
+    "Calmar": -0.2681583937866037,
+    "maxDD": -0.6879336982198796,
+    "maxDD_bars": 451,
+    "hit_rate": 0.49950347567030784,
+    "PSR0": 0.10777383814746339
+  }
+}
+narrative:
+metrics.summary on the calendar-order withdrawal reported `CAGR=-0.18447519554632108`, `vol=0.2701827791457023`, `Sharpe=-0.619187383840042`, `Sortino=-0.8376137595348374`, `Calmar=-0.2681583937866037`, `maxDD=-0.6879336982198796`, `maxDD_bars=451`, `hit_rate=0.49950347567030784`, `PSR0=0.10777383814746339`. In percent, CAGR is -18.45%, vol is 27.02%, and maxDD is -68.79%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target. The returns sent to that call are not the raw market returns. The driver started from $800,000.00, applied each market or strategy return, then withdrew $142.86 when the balance could pay it. Total withdrawn was $143,714.29. Ending balance was $354,152.35. The balance stayed above zero on every bar. Those dollar figures are this driver's arithmetic. The CAGR, Sharpe, maxDD, and the other named fields above are what the CLI returned for the withdrawal-adjusted return series.
+
+----- reversed_summary  metrics.summary -----
+why: Sequence risk is the same multiset of returns in the opposite order, with the same dollar withdrawal. Only the order changes. The driver reverses the series and riaguard scores the result.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=1007>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": -0.2225980475574615,
+    "vol": 0.27002911244769906,
+    "Sharpe": -0.7968091538160803,
+    "Sortino": -1.0703472601899553,
+    "Calmar": -0.3226099525426565,
+    "maxDD": -0.6899912597334668,
+    "maxDD_bars": 983,
+    "hit_rate": 0.49652432969215493,
+    "PSR0": 0.055515765544781576
+  }
+}
+narrative:
+metrics.summary on the reversed-order withdrawal reported `CAGR=-0.2225980475574615`, `vol=0.27002911244769906`, `Sharpe=-0.7968091538160803`, `Sortino=-1.0703472601899553`, `Calmar=-0.3226099525426565`, `maxDD=-0.6899912597334668`, `maxDD_bars=983`, `hit_rate=0.49652432969215493`, `PSR0=0.055515765544781576`. In percent, CAGR is -22.26%, vol is 27.00%, and maxDD is -69.00%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target. The returns sent to that call are not the raw market returns. The driver started from $800,000.00, applied each market or strategy return, then withdrew $142.86 when the balance could pay it. Total withdrawn was $143,714.29. Ending balance was $292,486.91. The balance stayed above zero on every bar. Those dollar figures are this driver's arithmetic. The CAGR, Sharpe, maxDD, and the other named fields above are what the CLI returned for the withdrawal-adjusted return series.
+
+----- withdrawal_drawdown  metrics.drawdown -----
+why: The summary's maxDD is one number. The drawdown series shows how deep the withdrawal-adjusted equity sat, bar by bar, on the calendar-order path.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.drawdown",
+  "args": {
+    "returns": "<numbers len=1007>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.drawdown",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 1007,
+      "first": 0.0,
+      "last": -0.6609685740086606
+    }
+  }
+}
+narrative:
+metrics.drawdown on the calendar-order withdrawal path bottomed at `drawdown=-0.6879336982198796` (-68.79%) at 2022-10-11T00:00:00+00:00. That is the withdrawal-adjusted equity divided by its running peak, minus one, at the worst bar.
+
+----- reversed_drawdown  metrics.drawdown -----
+why: The same drawdown op on the reversed path shows whether the worst trough depended on the order of the returns.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.drawdown",
+  "args": {
+    "returns": "<numbers len=1007>"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.drawdown",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 1007,
+      "first": 0.0,
+      "last": -0.6652814064103743
+    }
+  }
+}
+narrative:
+metrics.drawdown on the reversed-order withdrawal path bottomed at `drawdown=-0.6899912597334668` (-69.00%) at bar 255. That is the withdrawal-adjusted equity divided by its running peak, minus one, at the worst bar.
+
+----- trend  streaming.kalman_trend -----
+why: A causal Kalman trend on the log of the stitched index describes when the fictional portfolio's level was rising or falling. The stressed regime begins at a known bar, so a reader can see whether the slope turned down there.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.kalman_trend",
+  "args": {
+    "values": "<numbers len=1007>",
+    "q_level": 0.0001,
+    "q_slope": 1e-06,
+    "r": 0.01
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.kalman_trend",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "level": {
+      "len": 1007,
+      "first": 4.599298965988388,
+      "last": 3.9746415846480265
+    },
+    "slope": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0003140773172482528
+    }
+  }
+}
+narrative:
+streaming.kalman_trend on the log of the stitched index returned a level and a slope per bar. At the start of the stressed regime (2020-12-09) the slope is `slope=0.0010956321702990047` and the level is `level=4.67642972215737`. On the last bar the slope is `slope=0.0003140773172482528` and the level is `level=3.9746415846480265`. After a 20-bar warmup, the slope is negative on 206 of 484 calm-regime bars (43%) and on 288 of 503 stressed bars (57%). A higher share of negative slopes in the second half is the filter's way of saying the stressed synthetic regime spent more time drifting down. The slope is an estimate from past and current bars only. It does not say the next year will repeat the stress.
+
+----- zscore  streaming.rolling_zscore -----
+why: A rolling z-score on the stitched market returns, before withdrawals, flags bars that were extreme versus their own recent window.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "streaming.rolling_zscore",
+  "args": {
+    "values": "<numbers len=1007>",
+    "n": 40
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "streaming.rolling_zscore",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "values": {
+      "len": 1007,
+      "first": null
+    }
+  }
+}
+narrative:
+streaming.rolling_zscore used a window of 40 bars. 41 bars reached absolute z of 2.0 or more, 26 of them on or after the stressed regime began. The largest readings were: 2020-12-15 (stressed regime) z `z=3.1916157285077262` on market return `return=0.03605203740667995` (3.61%); 2019-05-01 (calm regime) z `z=-2.8925935446497637` on market return `return=-0.025351978757005122` (-2.54%); 2021-01-29 (stressed regime) z `z=2.847106432419499` on market return `return=0.06809501480562719` (6.81%). Those bars were unusual relative to the recent window. They are not instructions to change the withdrawal.
+
+----- alerts  explain.alerts -----
+why: kalman_slope scores the estimated per-bar slope of log price. explain.alerts records each change in the sign of that slope. A sign change is the regime shift this scenario is built to show. The alert is not an order.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "explain.alerts",
+  "args": {
+    "symbol": "PORTFOLIO",
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "signal": {
+      "name": "kalman_slope",
+      "params": "<numbers len=2>"
+    },
+    "lookback_inputs": 5
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "explain.alerts",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "alerts": {
+      "len": 101,
+      "first": {
+        "ts": "2019-03-13T00:00:00+00:00",
+        "symbol": "PORTFOLIO",
+        "signal": "kalman_slope(0.0001, 1e-06)",
+        "event": "direction_change",
+        "from": 0,
+        "to": 1,
+        "threshold": 0.0,
+        "score": 0.001527649139194697,
+        "crossed": "up",
+        "features": {
+          "kalman_level": 4.649235449633015,
+          "kalman_slope": 0.001527649139194697
+        },
+        "inputs": {
+          "close_last": "<numbers len=5>"
+        },
+        "params": "<numbers len=2>",
+        "config_hash": "c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b",
+        "config": {
+          "signal": {
+            "name": "kalman_slope",
+            "params": "<numbers len=2>",
+            "threshold": 0.0,
+            "kind": "dsp"
+          }
+        },
+        "engine_version": "0.1.0",
+        "disclaimer": "Research alert. Not investment advice. No order was placed."
+      }
+    }
+  }
+}
+narrative:
+explain.alerts returned 101 slope sign changes on symbol PORTFOLIO (51 up, 50 down). 44 of them are dated on or after 2020-12-09, the first bar of the stressed regime. A down-cross means the estimated slope moved from non-negative to negative, which is the filter calling a shift from rising or flat to falling. The threshold on this signal is zero because the score is the slope itself.
+
+On 2019-03-13T00:00:00+00:00 the kalman_slope(0.0001, 1e-06) alert for PORTFOLIO recorded `event="direction_change"`, `from=0`, `to=1`, `crossed="up"`, `score=0.001527649139194697`, `threshold=0.0`. Features at that bar: `kalman_level=4.649235449633015`, `kalman_slope=0.001527649139194697`. The config hash on the alert is `config_hash="c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+On 2020-12-10T00:00:00+00:00 the kalman_slope(0.0001, 1e-06) alert for PORTFOLIO recorded `event="direction_change"`, `from=1`, `to=-1`, `crossed="down"`, `score=-0.0003537585307882415`, `threshold=0.0`. Features at that bar: `kalman_level=4.6620584832188285`, `kalman_slope=-0.0003537585307882415`. The config hash on the alert is `config_hash="c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+On 2022-11-11T00:00:00+00:00 the kalman_slope(0.0001, 1e-06) alert for PORTFOLIO recorded `event="direction_change"`, `from=-1`, `to=1`, `crossed="up"`, `score=0.0007398003583239433`, `threshold=0.0`. Features at that bar: `kalman_level=3.984027652165617`, `kalman_slope=0.0007398003583239433`. The config hash on the alert is `config_hash="c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"`. The alert's own disclaimer is: "Research alert. Not investment advice. No order was placed."
+
+----- config_hash  explain.config_hash -----
+why: Re-hashing the config stored on the first alert checks that the hash travels with the record.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "explain.config_hash",
+  "args": {
+    "config": {
+      "signal": {
+        "name": "kalman_slope",
+        "params": "<numbers len=2>",
+        "threshold": 0.0,
+        "kind": "dsp"
+      }
+    }
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "explain.config_hash",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "config_hash": "c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"
+  }
+}
+narrative:
+explain.config_hash returned `config_hash="c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"`. The first alert stores `config_hash="c373b4018fc85396e50535b90ded606c5c279a7b760dc100e2a76edd7eb7350b"`. They match.
+
+----- hold_backtest  engine.run -----
+why: engine.run with buy-and-hold stays invested in the stitched synthetic index, charging the scenario's costs and waiting one bar before the position earns a return.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.run",
+  "args": {
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "signal": {
+      "name": "buy_and_hold",
+      "params": []
+    },
+    "mode": "long_only",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "unit",
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.run",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "buy_and_hold",
+    "returns": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.017121930424051524
+    },
+    "gross": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.017121930424051524
+    },
+    "costs": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "position": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 1.0
+    },
+    "index": {
+      "len": 1007,
+      "first": "2019-01-02T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 1007,
+      "first": 1.0,
+      "last": 0.5443593435991931
+    },
+    "stats": {
+      "strategy": "buy_and_hold",
+      "CAGR": -0.14117268080816248,
+      "vol": 0.2701669227879116,
+      "Sharpe": -0.42790815546223865,
+      "Sortino": -0.5839132278501213,
+      "Calmar": -0.2112162232369131,
+      "maxDD": -0.668379912511808,
+      "maxDD_bars": 436,
+      "hit_rate": 0.5019880715705766,
+      "PSR0": 0.19608015572318893,
+      "turnover": 0.2502482621648461,
+      "exposure": 0.9990069513406157,
+      "cost_drag_bps_yr": 1.0009930486593843
+    }
+  }
+}
+narrative:
+engine.run for the buy-and-hold is named `strategy="buy_and_hold"`. CLI stats: `CAGR=-0.14117268080816248` (-14.12%), `vol=0.2701669227879116` (27.02%), `Sharpe=-0.42790815546223865`, `maxDD=-0.668379912511808` (-66.84%), `maxDD_bars=436`, `exposure=0.9990069513406157`, `turnover=0.2502482621648461`, `cost_drag_bps_yr=1.0009930486593843`. These are hypothetical research results on the synthetic stitch. The engine did not place an order.
+
+----- vol_backtest  engine.run -----
+why: The same buy-and-hold direction, scaled so recent realised volatility points at the scenario's vol target and never above 1. When volatility rises, the hypothetical position gets smaller. This is a research sizing rule, not a product recommendation.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.run",
+  "args": {
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "signal": {
+      "name": "buy_and_hold",
+      "params": []
+    },
+    "mode": "long_only",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "vol_target",
+      "target_vol": 0.1,
+      "vol_span": 40,
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.run",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "buy_and_hold",
+    "returns": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0056041812134674995
+    },
+    "gross": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.005605429018481582
+    },
+    "costs": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 1.2478050140825704e-06
+    },
+    "position": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.32738300411544263
+    },
+    "index": {
+      "len": 1007,
+      "first": "2019-01-02T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 1007,
+      "first": 1.0,
+      "last": 0.8805874012423658
+    },
+    "stats": {
+      "strategy": "buy_and_hold",
+      "CAGR": -0.03132206787209191,
+      "vol": 0.10156913910942424,
+      "Sharpe": -0.2625541589526545,
+      "Sortino": -0.3662551314969621,
+      "Calmar": -0.125685739971655,
+      "maxDD": -0.2492094002004981,
+      "maxDD_bars": 437,
+      "hit_rate": 0.4989648033126294,
+      "PSR0": 0.29995979135383594,
+      "turnover": 3.1473884010120936,
+      "exposure": 0.4996010113571477,
+      "cost_drag_bps_yr": 12.589553604048376
+    }
+  }
+}
+narrative:
+engine.run for the volatility-targeted holding is named `strategy="buy_and_hold"`. CLI stats: `CAGR=-0.03132206787209191` (-3.13%), `vol=0.10156913910942424` (10.16%), `Sharpe=-0.2625541589526545`, `maxDD=-0.2492094002004981` (-24.92%), `maxDD_bars=437`, `exposure=0.4996010113571477`, `turnover=3.1473884010120936`, `cost_drag_bps_yr=12.589553604048376`. These are hypothetical research results on the synthetic stitch. The engine did not place an order.
+
+----- ema_backtest  engine.run -----
+why: A third research path holds the stitched index only when a fast EMA is above a slow EMA. It is here so a later overfitting check has more than one rule to compare. It is not a suggested allocation.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.run",
+  "args": {
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "signal": {
+      "name": "ema_cross",
+      "params": "<numbers len=2>"
+    },
+    "mode": "long_flat",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "unit",
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.run",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "ema_cross(20, 80)",
+    "returns": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "gross": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "costs": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "position": {
+      "len": 1007,
+      "first": 0.0,
+      "last": 0.0
+    },
+    "index": {
+      "len": 1007,
+      "first": "2019-01-02T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 1007,
+      "first": 1.0,
+      "last": 0.7472245220911481
+    },
+    "stats": {
+      "strategy": "ema_cross(20, 80)",
+      "CAGR": -0.07032455210126098,
+      "vol": 0.17307359263248,
+      "Sharpe": -0.33467794667665,
+      "Sortino": -0.45557919000897684,
+      "Calmar": -0.1665468585403507,
+      "maxDD": -0.4222508471045274,
+      "maxDD_bars": 445,
+      "hit_rate": 0.5184210526315789,
+      "PSR0": 0.2518412575361891,
+      "turnover": 3.503475670307845,
+      "exposure": 0.37735849056603776,
+      "cost_drag_bps_yr": 14.013902681231382
+    }
+  }
+}
+narrative:
+engine.run for the long-flat EMA overlay is named `strategy="ema_cross(20, 80)"`. CLI stats: `CAGR=-0.07032455210126098` (-7.03%), `vol=0.17307359263248` (17.31%), `Sharpe=-0.33467794667665`, `maxDD=-0.4222508471045274` (-42.23%), `maxDD_bars=445`, `exposure=0.37735849056603776`, `turnover=3.503475670307845`, `cost_drag_bps_yr=14.013902681231382`. These are hypothetical research results on the synthetic stitch. The engine did not place an order.
+
+----- withdrawal_on_hold  metrics.summary -----
+why: The engine's returns already include simulated costs. The driver then takes the same dollar withdrawal out of a balance that follows those returns, and riaguard scores that combined path.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=1007>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": -0.18457723903313406,
+    "vol": 0.2701885111372913,
+    "Sharpe": -0.6196312296507174,
+    "Sortino": -0.8381947353410372,
+    "Calmar": -0.2683031714122328,
+    "maxDD": -0.6879428150684863,
+    "maxDD_bars": 451,
+    "hit_rate": 0.49950347567030784,
+    "PSR0": 0.10760944077703938
+  }
+}
+narrative:
+metrics.summary on the buy-and-hold after the withdrawal reported `CAGR=-0.18457723903313406`, `vol=0.2701885111372913`, `Sharpe=-0.6196312296507174`, `Sortino=-0.8381947353410372`, `Calmar=-0.2683031714122328`, `maxDD=-0.6879428150684863`, `maxDD_bars=451`, `hit_rate=0.49950347567030784`, `PSR0=0.10760944077703938`. In percent, CAGR is -18.46%, vol is 27.02%, and maxDD is -68.79%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target. The returns sent to that call are not the raw market returns. The driver started from $800,000.00, applied each market or strategy return, then withdrew $142.86 when the balance could pay it. Total withdrawn was $143,714.29. Ending balance was $353,975.30. The balance stayed above zero on every bar. Those dollar figures are this driver's arithmetic. The CAGR, Sharpe, maxDD, and the other named fields above are what the CLI returned for the withdrawal-adjusted return series.
+
+----- withdrawal_on_vol  metrics.summary -----
+why: Same withdrawal, applied to the volatility-targeted hypothetical returns, so the comparison is about sizing under a fixed payout rather than about a different spending rule.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.summary",
+  "args": {
+    "returns": "<numbers len=1007>",
+    "periods_per_year": 252
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.summary",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "CAGR": -0.0783752218209205,
+    "vol": 0.10156957421706887,
+    "Sharpe": -0.7526775174457521,
+    "Sortino": -1.0250527227744688,
+    "Calmar": -0.24664543053728435,
+    "maxDD": -0.31776474289505574,
+    "maxDD_bars": 933,
+    "hit_rate": 0.4726911618669315,
+    "PSR0": 0.0664589342931691
+  }
+}
+narrative:
+metrics.summary on the vol-targeted holding after the withdrawal reported `CAGR=-0.0783752218209205`, `vol=0.10156957421706887`, `Sharpe=-0.7526775174457521`, `Sortino=-1.0250527227744688`, `Calmar=-0.24664543053728435`, `maxDD=-0.31776474289505574`, `maxDD_bars=933`, `hit_rate=0.4726911618669315`, `PSR0=0.0664589342931691`. In percent, CAGR is -7.84%, vol is 10.16%, and maxDD is -31.78%. CAGR is the compounded growth of this series, scaled to a year of 252 bars. vol is the annualised standard deviation. Sharpe divides average excess return by that volatility. Sortino uses downside deviation instead. Calmar divides CAGR by the absolute max drawdown. maxDD is the deepest peak-to-trough loss of the equity curve built from these returns, and maxDD_bars is the longest stretch spent below a prior high. PSR0 is the probabilistic Sharpe ratio against a zero benchmark. hit_rate here is the share of bars with a positive return. No position series was sent, so this is not a traded hit rate. The figures describe this synthetic path. They are not a forecast and not a target. The returns sent to that call are not the raw market returns. The driver started from $800,000.00, applied each market or strategy return, then withdrew $142.86 when the balance could pay it. Total withdrawn was $143,714.29. Ending balance was $577,360.69. The balance stayed above zero on every bar. Those dollar figures are this driver's arithmetic. The CAGR, Sharpe, maxDD, and the other named fields above are what the CLI returned for the withdrawal-adjusted return series.
+
+----- walk_forward  engine.walk_forward -----
+why: engine.walk_forward scores a few EMA settings on a past training window and holds the winner on the next test window. The score is in-sample research on this synthetic series. Changing the winner from fold to fold is a sign the ranking was unstable.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.walk_forward",
+  "args": {
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "candidates": [
+      {
+        "name": "ema_cross",
+        "params": "<numbers len=2>"
+      },
+      {
+        "name": "ema_cross",
+        "params": "<numbers len=2>"
+      },
+      {
+        "name": "ema_cross",
+        "params": "<numbers len=2>"
+      }
+    ],
+    "train": 378,
+    "test": 126,
+    "mode": "long_flat",
+    "costs": {
+      "commission_bps": 1.0,
+      "half_spread_bps": 1.0,
+      "slippage_bps": 2.0,
+      "vol_slippage_k": 0.0,
+      "borrow_bps_per_year": 0.0,
+      "periods_per_year": 252
+    },
+    "sizing": {
+      "method": "unit",
+      "max_leverage": 1.0,
+      "periods_per_year": 252
+    },
+    "delay": 1,
+    "name": "ema_walk_forward"
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.walk_forward",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "name": "ema_walk_forward",
+    "returns": {
+      "len": 629,
+      "first": -1.8647290007933412e-05,
+      "last": 0.0
+    },
+    "gross": {
+      "len": 629,
+      "first": 0.0003813527099920666,
+      "last": 0.0
+    },
+    "costs": {
+      "len": 629,
+      "first": 0.0004,
+      "last": 0.0
+    },
+    "position": {
+      "len": 629,
+      "first": 1.0,
+      "last": 0.0
+    },
+    "index": {
+      "len": 629,
+      "first": "2020-06-15T00:00:00+00:00"
+    },
+    "equity": {
+      "len": 629,
+      "first": 0.9999813527099921,
+      "last": 0.7560398264765261
+    },
+    "stats": {
+      "strategy": "ema_walk_forward",
+      "CAGR": -0.10599359056288027,
+      "vol": 0.21503980107178436,
+      "Sharpe": -0.413421022870078,
+      "Sortino": -0.563639415677687,
+      "Calmar": -0.2510204332086079,
+      "maxDD": -0.422250847104528,
+      "maxDD_bars": 445,
+      "hit_rate": 0.5107692307692308,
+      "PSR0": 0.2570835612073681,
+      "turnover": 4.006359300476947,
+      "exposure": 0.5166931637519873,
+      "cost_drag_bps_yr": 16.025437201907792
+    },
+    "chosen": [
+      {
+        "test_start": "2020-06-15",
+        "test_end": "2020-12-07",
+        "chosen": "ema_cross(30, 120)",
+        "train_score": 0.34236747158854836
+      },
+      {
+        "test_start": "2020-12-09",
+        "test_end": "2021-06-02",
+        "chosen": "ema_cross(20, 80)",
+        "train_score": 0.8479217270997044
+      },
+      {
+        "test_start": "2021-06-03",
+        "test_end": "2021-11-25",
+        "chosen": "ema_cross(20, 80)",
+        "train_score": 0.44184416652820246
+      },
+      {
+        "test_start": "2021-11-26",
+        "test_end": "2022-05-20",
+        "chosen": "ema_cross(20, 80)",
+        "train_score": 0.10859809151468637
+      },
+      {
+        "test_start": "2022-05-23",
+        "test_end": "2022-11-11",
+        "chosen": "ema_cross(30, 120)",
+        "train_score": -0.71078959489515
+      }
+    ]
+  }
+}
+narrative:
+engine.walk_forward produced 5 test folds. On the stitched test bars it reported `CAGR=-0.10599359056288027`, `Sharpe=-0.413421022870078`, and `maxDD=-0.422250847104528` (-42.23%). From 2020-06-15 to 2020-12-07 the training score picked `chosen="ema_cross(30, 120)"` with `train_score=0.34236747158854836`. From 2020-12-09 to 2021-06-02 the training score picked `chosen="ema_cross(20, 80)"` with `train_score=0.8479217270997044`. From 2021-06-03 to 2021-11-25 the training score picked `chosen="ema_cross(20, 80)"` with `train_score=0.44184416652820246`. From 2021-11-26 to 2022-05-20 the training score picked `chosen="ema_cross(20, 80)"` with `train_score=0.10859809151468637`. From 2022-05-23 to 2022-11-11 the training score picked `chosen="ema_cross(30, 120)"` with `train_score=-0.71078959489515`. The training score is a research Sharpe on past bars of this synthetic series. A fold's winner is not a fund to buy, and the next fold is allowed to disagree.
+
+----- pbo  metrics.pbo -----
+why: metrics.pbo asks how often the rule that looked best on one half of the sample ranks below the median on the other half. Three columns go in: buy-and-hold, the EMA overlay, and the vol-targeted holding. A high PBO means the winner did not travel well, even on synthetic data.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "metrics.pbo",
+  "args": {
+    "rows": [
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "<numbers len=3>",
+      "... 999 more"
+    ],
+    "n_splits": 8
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "metrics.pbo",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "pbo": 0.9428571428571428,
+    "n_combinations": 70,
+    "median_logit": -1.0986122886681098
+  }
+}
+narrative:
+metrics.pbo returned `pbo=0.9428571428571428`, `n_combinations=70`, and `median_logit=-1.0986122886681098`. A PBO near 1 means the in-sample winner often landed in the worse half out of sample. Three rules on one synthetic path are a small horse-race. Even a low PBO would not make any of them a withdrawal plan. The number is a warning about overfitting, not a ranking to implement.
+
+----- wavelet  spectral.wavelet_mra -----
+why: wavelet_mra splits the whole return sample into a slow piece and faster detail pieces. It uses the entire window, so it is a hindsight description, not a causal alert.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "spectral.wavelet_mra",
+  "args": {
+    "values": "<numbers len=1007>",
+    "wavelet": "db4",
+    "level": 3
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "spectral.wavelet_mra",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "components": [
+      {
+        "name": "A3",
+        "values": "<numbers len=1007>"
+      },
+      {
+        "name": "D3",
+        "values": "<numbers len=1007>"
+      },
+      {
+        "name": "D2",
+        "values": "<numbers len=1007>"
+      },
+      {
+        "name": "D1",
+        "values": "<numbers len=1007>"
+      }
+    ]
+  }
+}
+narrative:
+spectral.wavelet_mra with wavelet db4 and level 3 returned `name="A3"`, `name="D3"`, `name="D2"`, `name="D1"`. A3 variance 4.225923e-05 (mean of squares of the CLI values) D3 variance 3.678576e-05 (mean of squares of the CLI values) D2 variance 7.014919e-05 (mean of squares of the CLI values) D1 variance 1.404773e-04 (mean of squares of the CLI values). The variances are driver arithmetic on the component arrays, so a reader can see which scale carried more of the synthetic returns. The decomposition sees the whole sample, including bars that a person living through the calm regime would not have had yet. It is not an alert.
+
+----- causal  engine.assert_causal -----
+why: engine.assert_causal recomputes the signal on truncated and noise-filled futures. If past outputs move, the signal was using information it would not have had. A passing check supports reading the alerts as causal descriptions.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "engine.assert_causal",
+  "args": {
+    "close": "<numbers len=1007>",
+    "index": [
+      "2019-01-02T00:00:00+00:00",
+      "2019-01-03T00:00:00+00:00",
+      "2019-01-04T00:00:00+00:00",
+      "2019-01-07T00:00:00+00:00",
+      "2019-01-08T00:00:00+00:00",
+      "2019-01-09T00:00:00+00:00",
+      "2019-01-10T00:00:00+00:00",
+      "2019-01-11T00:00:00+00:00",
+      "... 999 more"
+    ],
+    "name": "ema_cross",
+    "params": "<numbers len=2>",
+    "n_check": 4,
+    "seed": 0
+  }
+}
+response:
+{
+  "ok": true,
+  "op": "engine.assert_causal",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "causal": true
+  }
+}
+narrative:
+engine.assert_causal returned `causal=true`. On the cuts it tried, dropping the future or replacing it with noise left the EMA outputs at earlier bars unchanged. That supports reading the overlay as a causal calculation on this series. A passing check is not a promise about any other signal, and it is not investment advice.
+
+----- ai_status  ai.status -----
+why: Regime language in this report comes from the Kalman slope and the alerts, not from a language model.
+request:
+{
+  "contract": "riaguard.cli.v1",
+  "op": "ai.status",
+  "args": {}
+}
+response:
+{
+  "ok": true,
+  "op": "ai.status",
+  "engine": "python",
+  "version": "0.1.0",
+  "result": {
+    "enabled": false,
+    "engine": "python"
+  }
+}
+narrative:
+ai.status reported `enabled=false` and `engine="python"`. The driver forces RIAGUARD_AI off for the subprocess, so the model explainer stays disabled and this write-up uses the numeric alerts only. Analysis calls do not depend on that switch.
+
+----- considerations -----
+- With a starting $800,000.00 and $36,000.00 a year ($142.86 a bar), the calendar-order path finished at $354,152.35 and the reversed path finished at $292,486.91. The difference is $61,665.43. Calendar-order maxDD was `maxDD=-0.6879336982198796` (-68.79%); reversed maxDD was `maxDD=-0.6899912597334668` (-69.00%). Same returns, same withdrawal, different order, different ending balance. That is sequence risk on this synthetic sample. A person drawing income might ask an adviser how a fixed dollar withdrawal behaves after a deep loss, including whether a smaller withdrawal following a drawdown would have changed the path. This tool does not choose a withdrawal and does not move money.
+- The planning note in this scenario says a drawdown of `drawdown_review=-0.2` is where Jordan wanted to revisit the payout. The calendar-order withdrawal maxDD is `maxDD=-0.6879336982198796` (-68.79%). The synthetic path reached that note. Revisiting a plan is a conversation, not a sale. Ruin flag for the calendar path: the balance did not hit zero.
+- The stressed regime in this stitch starts on 2020-12-09. The last Kalman slope is `slope=0.0003140773172482528`. The first alert on or after that date crossed `crossed="down"` from `from=1` to `to=-1` with `score=-0.0003537585307882415` against `threshold=0.0` on 2020-12-10T00:00:00+00:00. There were 101 slope alerts in total. They describe sign changes of a causal filter on fictional prices. A reader can use them to see when the estimate flipped, and should not read a flip as a trade.
+- Before withdrawals, buy-and-hold reported maxDD `maxDD=-0.668379912511808`, CAGR `CAGR=-0.14117268080816248`, and Sharpe `Sharpe=-0.42790815546223865`, while the vol-targeted holding reported maxDD `maxDD=-0.2492094002004981`, CAGR `CAGR=-0.03132206787209191`, and Sharpe `Sharpe=-0.2625541589526545`. On this path the vol-targeted maxDD is milder than buy-and-hold. Its CAGR is higher than buy-and-hold on this seed. After the same dollar withdrawal, ending balances were $353,975.30 (buy-and-hold) and $577,360.69 (vol-targeted). Withdrawal-path maxDD was `maxDD=-0.6879428150684863` and `maxDD=-0.31776474289505574`. Those are research observations about sizing on this seed. They are not a recommendation to target a volatility or to change a real portfolio.
+- Walk-forward used 5 folds and picked 2 distinct settings (ema_cross(20, 80), ema_cross(30, 120)). The folds did not all pick the same setting. metrics.pbo on the three full-sample rules returned `pbo=0.9428571428571428` over `n_combinations=70` combinations, with `median_logit=-1.0986122886681098`. PBO is at least one half, so the in-sample winner often landed in the worse half out of sample. The ranking of these research rules is a hypothesis about invented data. It is not a reason to place an order, and this program cannot place one.

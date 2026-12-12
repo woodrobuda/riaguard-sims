@@ -1,0 +1,50 @@
+# Copyright 2026 Roy Woods
+
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+
+      - name: Install pinned riaguard CLIs
+        run: bash scripts/install_riaguard.sh
+        env:
+          RIAGUARD_RUST_ROOT: /tmp/riaguard-rust
+          RIAGUARD_SRC: /tmp/riaguard-src
+
+      - name: Install riaguard-sims
+        run: python -m pip install -e ".[dev]"
+
+      - name: Unit and end-to-end tests
+        run: python -m pytest
+        env:
+          RIAGUARD_SIMS_PYTHON: python -m riaguard
+          RIAGUARD_SIMS_RUST: /tmp/riaguard-rust/bin/riaguard
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Secret scan and pip-audit
+        run: bash scripts/security_scan.sh

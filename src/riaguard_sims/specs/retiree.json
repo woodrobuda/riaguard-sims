@@ -1,0 +1,53 @@
+{
+  "id": "retiree",
+  "title": "A fictional retiree: withdrawals, sequence risk, and regime shifts",
+  "persona": "Jordan Hale is a fictional retiree created for this simulation. Jordan is not a real person. The portfolio value and the withdrawal are scenario assumptions, not an account.",
+  "planning": {
+    "start_value": 800000,
+    "annual_withdrawal": 36000,
+    "periods_per_year": 252,
+    "drawdown_review": -0.20,
+    "vol_target": 0.10
+  },
+  "regimes": {
+    "calm": {
+      "n": 504,
+      "seed": 101,
+      "mu": 0.00045,
+      "sigma": 0.008,
+      "cycle_period": 60,
+      "cycle_amp": 0.0,
+      "start": "2019-01-02"
+    },
+    "stress": {
+      "n": 504,
+      "seed": 202,
+      "mu": -0.00015,
+      "sigma": 0.022,
+      "cycle_period": 40,
+      "cycle_amp": 0.02,
+      "start": "2021-01-04"
+    }
+  },
+  "costs": {
+    "commission_bps": 1.0,
+    "half_spread_bps": 1.0,
+    "slippage_bps": 2.0,
+    "vol_slippage_k": 0.0,
+    "borrow_bps_per_year": 0.0,
+    "periods_per_year": 252
+  },
+  "signals": {
+    "overlay": {"name": "ema_cross", "params": [20, 80]},
+    "kalman": {"name": "kalman_slope", "params": [0.0001, 0.000001]},
+    "walk_forward": [
+      {"name": "ema_cross", "params": [10, 40]},
+      {"name": "ema_cross", "params": [20, 80]},
+      {"name": "ema_cross", "params": [30, 120]}
+    ],
+    "train": 378,
+    "test": 126
+  },
+  "zscore_window": 40,
+  "zscore_flag": 2.0
+}
