@@ -14,7 +14,7 @@ authors = [{name = "Roy Woods"}]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "playwright>=1.40"]
 
 [project.scripts]
 riaguard-sims = "riaguard_sims.cli:main"

@@ -40,3 +40,5 @@ Dollar balances and the total withdrawn are this driver's arithmetic and are lab
 Sequence risk, in this scenario, is the gap between the calendar-order ending balance and the reversed-order ending balance. A high PBO and folds that pick different EMA settings are a warning that a research ranking on this invented path was unstable. Neither result is a withdrawal plan or an order.
 
 One synthetic run is checked in at `examples/output/retiree/`.
+
+The side-by-side of ignoring alerts versus the pre-registered cash shift is a separate study. See `docs/workflows/comparison.md` and `examples/study/explorer.html`.

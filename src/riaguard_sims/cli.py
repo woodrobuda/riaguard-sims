@@ -14,7 +14,17 @@ from riaguard_sims.config import load_config
 from riaguard_sims.docxgen import markdown_to_docx
 from riaguard_sims.pin import RIAGUARD_COMMIT
 from riaguard_sims.render import render_markdown, render_transcript, result_to_json
+from riaguard_sims.report import (
+    build_payload,
+    compact_timelines,
+    summaries_differ,
+    write_charts,
+    write_html,
+    write_results_md,
+)
+from riaguard_sims.rule import load_rule
 from riaguard_sims.scenarios import run_scenario
+from riaguard_sims.study import run_study
 from riaguard_sims.tolerances import tolerance_for
 
 
@@ -145,7 +155,60 @@ def _build_parser() -> argparse.ArgumentParser:
     doc = sub.add_parser("manual-docx", parents=[common], help="Write docs/USER_MANUAL.docx from docs/USER_MANUAL.md")
     doc.add_argument("--markdown", type=Path, default=Path("docs/USER_MANUAL.md"))
     doc.add_argument("--docx", type=Path, default=Path("docs/USER_MANUAL.docx"))
+
+    study = sub.add_parser("study", parents=[common], help="Run the pre-registered rule on historical and random paths")
+    study.add_argument("--paths", type=int, default=None, help="Random paths per scenario. Default is the pre-registered count.")
+    study.add_argument("--workers", type=int, default=8)
+    study.add_argument("--compare", action="store_true", help="Run Python and Rust and diff the summaries")
     return parser
+
+
+def _study(config, args) -> int:
+    rule = load_rule()
+    if args.paths is not None:
+        rule = json.loads(json.dumps(rule))
+        rule["random_paths"]["count"] = args.paths
+    engines = ["python", "rust"] if args.compare else [config.engine]
+    by_engine: dict[str, dict] = {}
+    for name in engines:
+        client = config.client(name)
+        by_engine[name] = {}
+        for scenario in SCENARIOS:
+            print(f"study {scenario} engine={name} paths={rule['random_paths']['count']}", flush=True)
+            by_engine[name][scenario] = run_study(
+                client, scenario, paths=rule["random_paths"]["count"], workers=args.workers, rule=rule,
+            )
+    reference_name = "python" if "python" in by_engine else config.engine
+    payload = build_payload(rule, [by_engine[reference_name][name] for name in SCENARIOS])
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    html_path = out / "explorer.html"
+    compact_timelines(payload)
+    write_html(payload, html_path)
+    write_results_md(payload, out / "RESULTS.md")
+    charts = write_charts(payload, out / "charts")
+    print(html_path)
+    for chart in charts:
+        print(chart)
+    if args.compare:
+        problems = []
+        for scenario in SCENARIOS:
+            problems.extend(summaries_differ(
+                by_engine["python"][scenario]["summaries"],
+                by_engine["rust"][scenario]["summaries"],
+            ))
+        report = {
+            "ok": not problems,
+            "differences": problems,
+            "riaguard_commit": RIAGUARD_COMMIT,
+            "rule_commit": payload["rule_commit"],
+            "seed": payload["seed"],
+            "paths": rule["random_paths"]["count"],
+        }
+        (out / "compare.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(out / "compare.json")
+        return 1 if problems else 0
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -169,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
         markdown_to_docx(args.markdown.read_text(encoding="utf-8"), args.docx)
         print(args.docx)
         return 0
+    if args.command == "study":
+        return _study(config, args)
     if args.command == "run":
         result = run_scenario(args.scenario, config.client())
         dest = _write_scenario(result, args.out)

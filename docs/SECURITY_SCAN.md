@@ -2,7 +2,7 @@
 
 Copyright 2026 Roy Woods
 
-Scan date: 2026-12-12.
+Scan date: 2026-12-12. Re-ran after the comparison study was added (the explorer HTML and chart files were in the tree).
 
 This repository has no runtime third-party Python dependencies and no Cargo package. The Rust CLI it shells out to is the pinned riaguard binary (`e0bf58eeb3cf6dda26407eb0ea721ce2137772c6`), installed from GitHub. It is not vendored here.
 
@@ -17,7 +17,7 @@ gitleaks detect --source . --no-git --redact --no-banner --exit-code 1
 gitleaks detect --source . --redact --no-banner --exit-code 1
 ```
 
-The filesystem scan covered the working tree (about 4.6 MB, including the example JSON). The git scan covered history. Both reported no leaks.
+The filesystem scan covered the working tree, including the explorer HTML and charts (about 29 MB on the re-run). The git scan covered history. Both reported no leaks.
 
 There are no API keys, tokens, private keys, or real account identifiers in the tree. Scenario dollars and seeds are fictional parameters.
 

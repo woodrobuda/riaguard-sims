@@ -193,6 +193,24 @@ On the checked-in reports, business matched 25 of 25 steps and retiree matched 2
 
 Compare mode does not replace reading the narrative. It only tells you whether the two CLIs agreed.
 
+## Side-by-side rule
+
+`docs/RESPONSE_RULE.md` and `config/response_rule.json` were committed before any of these results, in `19d9d37b3c44bff0382aed079de221f173ea207a`. The rule moves half of the risky sleeve to cash on a down-cross and back on an up-cross, one bar later. The baseline ignores alerts. Helped means the rule ended with more wealth. Hurt means it ended with less. A milder worst drop does not erase a lower ending.
+
+The published run uses seed `20261212` and 1,000 random paths, plus three synthetic stand-ins for 2000–02, 2008–09, and 2022. Those stand-ins are not an S&P tape. See `docs/DATA_SOURCES.md`. Python produced the figures below. Rust produced the same path summaries within the study tolerances (`examples/study/compare.json` records no differences). The older scenario compare, 25 of 25 and 23 of 23, is unchanged.
+
+Open `examples/study/explorer.html`. It is one file, with no network loads and no animation. The path table opens on **Where the rule hurt**. Zoom, pan, a date range, a linear or log wealth scale, and start / middle / end jumps are on the timeline. Factor checkboxes cover alerts, the stress window, drawdown, volatility, cash runway, withdrawals, inflation, and the input-cost index. Hover shows the values. Clicking a hurt path lists each alert's score, threshold, and EMA values.
+
+### Headline results
+
+Business, 1,000 random paths: helped 306 (30.6%), hurt 688 (68.8%), ties 6. Ending gap median -$16,718 (p10 -$51,594, p90 $26,300). Worst drop median -14.40% baseline and -12.15% with the rule. The worst drop was milder on 81.6% of paths, and 510 paths were hurt on ending wealth while still showing a milder drop. That is the cost of sitting in cash through a rebound. No path ran out of money.
+
+Retiree, 1,000 random paths: helped 376 (37.6%), hurt 608 (60.8%), ties 16. Ending gap median -$17,727 (p10 -$114,395, p90 $92,701). Worst drop median -26.62% baseline and -24.33% with the rule. Milder on 74.9% of paths. Ruin rate 0% on both arms. 373 paths were hurt on ending wealth and still had a milder drop.
+
+The three historical stand-ins all finished higher with the rule, and with a milder worst drop, in both scenarios. Business ending gaps were about $83,049 (2000–02), $92,052 (2008–09), and $45,286 (2022). Retiree ending gaps were about $135,381, $176,965, and $82,437. Those three deep declines are not the random-path distribution. The random paths are where the rule usually gave up ending wealth to soften the worst drop.
+
+The full generated note is `examples/study/RESULTS.md`. Static charts are in `examples/study/charts/`.
+
 ## Tests
 
 ```bash
@@ -226,4 +244,7 @@ End-to-end tests, marked `e2e`, run both scenarios on both CLIs and run compare 
 | `src/riaguard_sims/tolerances.py` | Parity tolerances used by compare mode |
 | `docs/workflows/` | Workflow descriptions |
 | `examples/output/` | One Python run of each scenario, and the compare reports |
+| `examples/study/explorer.html` | Interactive comparison, one file, no network |
+| `config/response_rule.json` | Pre-registered response rule |
+| `docs/DATA_SOURCES.md` | Why the stress windows are synthetic stand-ins |
 | `scripts/install_riaguard.sh` | Pinned install of both CLIs |
