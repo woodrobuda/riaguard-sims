@@ -1,0 +1,19 @@
+{
+  "id": "severity_gate",
+  "kind": "severity_gate",
+  "frozen_grid": true,
+  "note": "Grid committed before any results for this rule.",
+  "signal": {"name": "ema_cross", "params": [20, 80]},
+  "delay_bars": 1,
+  "shift_share": 0.5,
+  "cash_annual_rate": 0.02,
+  "periods_per_year": 252,
+  "costs": {"commission_bps": 1.0, "half_spread_bps": 1.0, "slippage_bps": 2.0},
+  "business": {"starting_wealth": 600000, "starting_risky_weight": 0.7, "monthly_outflow": 22000},
+  "retiree": {"starting_wealth": 800000, "starting_risky_weight": 1.0, "annual_withdrawal": 36000},
+  "grid": [
+    {"id": "thr01", "score_threshold": 0.01},
+    {"id": "thr02", "score_threshold": 0.02},
+    {"id": "thr05", "score_threshold": 0.05}
+  ]
+}
