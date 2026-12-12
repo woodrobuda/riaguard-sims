@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """The pre-registered response rule. Parameters are read from config and not fitted."""
 
 from __future__ import annotations

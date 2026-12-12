@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Formatting helpers that quote CLI values exactly."""
 
 from __future__ import annotations

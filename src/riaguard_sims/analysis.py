@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Build the plain-language analysis report from holdout results JSON.
 
 Every count, rate, dollar figure, and commit hash is read from that JSON.

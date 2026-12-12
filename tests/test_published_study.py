@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """The published study keeps every failure, and a small live run repeats."""
 
 import base64

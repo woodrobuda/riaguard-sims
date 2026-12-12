@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Fictional retiree simulation. Prices are synthetic CLI output. Withdrawals are driver bookkeeping."""
 
 from __future__ import annotations

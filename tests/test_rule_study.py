@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """The pre-registered rule is unchanged, and the bookkeeping matches the text."""
 
 import json

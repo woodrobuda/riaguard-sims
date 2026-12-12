@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Resolve which riaguard CLI to run, and where it is installed.
 
 Precedence for the engine name and for each command, highest first:

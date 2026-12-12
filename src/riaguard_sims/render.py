@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Render a simulation as Markdown, a terminal transcript, and JSON."""
 
 from __future__ import annotations

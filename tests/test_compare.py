@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """JSON comparison within the tolerances documented by riaguard."""
 
 from riaguard_sims.compare import diff_values

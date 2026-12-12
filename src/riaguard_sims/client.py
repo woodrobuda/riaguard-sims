@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Subprocess client for the riaguard.cli.v1 JSON contract.
 
 The client sends one JSON request on stdin and reads one JSON response on

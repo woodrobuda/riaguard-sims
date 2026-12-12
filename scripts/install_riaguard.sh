@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 # Install the pinned riaguard Python package and Rust CLI.
 # This script uses the network. The test suite does not.
 

@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """A stand-in CLI for unit tests. It is not riaguard."""
 
 from __future__ import annotations

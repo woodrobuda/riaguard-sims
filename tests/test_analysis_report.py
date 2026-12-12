@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """The analysis report repeats the results JSON, and the seeds stay disjoint."""
 
 import json

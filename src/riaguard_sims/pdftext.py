@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Write a text-and-image PDF with the standard library and Pillow.
 
 Chart images are embedded as JPEG. Text is Helvetica, uncompressed, so a test

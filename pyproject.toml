@@ -1,7 +1,8 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,6 +12,7 @@ description = "Synthetic-data simulations that drive riaguard through its JSON C
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "Roy Woods"}]
+license = "Apache-2.0"
 dependencies = []
 
 [project.optional-dependencies]

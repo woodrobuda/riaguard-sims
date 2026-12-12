@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Config precedence: flag, then environment, then file, then default."""
 
 from pathlib import Path

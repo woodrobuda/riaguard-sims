@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Synthetic stand-ins for three published equity stress windows.
 
 The daily S&P 500 tape is copyrighted and is not included. These paths are built

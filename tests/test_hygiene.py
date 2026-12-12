@@ -1,5 +1,6 @@
 # Copyright 2026 Roy Woods
-"""Repo rules: private copyright headers, no license file, no secrets, no riaguard import."""
+# SPDX-License-Identifier: Apache-2.0
+"""Repo rules: Apache-2.0 headers, no secrets, no riaguard import."""
 
 import re
 from pathlib import Path
@@ -9,25 +10,29 @@ SRC = ROOT / "src" / "riaguard_sims"
 _IMPORT = re.compile(r"^\s*(?:import|from)\s+riaguard\b", re.M)
 
 
-def test_no_license_file():
-    assert not (ROOT / "LICENSE").exists()
-    assert not (ROOT / "LICENSE.md").exists()
-    assert not (ROOT / "COPYING").exists()
+def test_apache_license_and_notice():
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    assert "Apache License" in license_text
+    assert "Version 2.0, January 2004" in license_text
+    notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+    assert notice.startswith("riaguard-sims\nCopyright 2026 Roy Woods")
 
 
-def test_readme_copyright():
+def test_readme_is_a_simulation_notice():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "Copyright 2026 Roy Woods" in readme
-    assert "SPDX" not in readme
+    assert "Simulation only. Not financial advice." in readme
+    assert "it never places trades" in readme
+    assert "docs/BRING_YOUR_OWN_DATA.md" in readme
+    assert "docs/ANALYSIS_REPORT.md" in readme
 
 
-def test_source_headers_and_no_spdx():
+def test_source_headers():
     files = list(SRC.rglob("*.py"))
     assert files
     for path in files:
         text = path.read_text(encoding="utf-8")
-        assert text.startswith("# Copyright 2026 Roy Woods"), path
-        assert "SPDX" not in text
+        assert text.startswith("# Copyright 2026 Roy Woods\n# SPDX-License-Identifier: Apache-2.0\n"), path
         assert _IMPORT.search(text) is None
         assert "allow_network\": true" not in text
         assert "allow_network=True" not in text

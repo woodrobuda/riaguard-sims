@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Score frozen rules on the holdout seed and the synthetic stress windows."""
 
 from __future__ import annotations
