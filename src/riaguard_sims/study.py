@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Run the pre-registered rule on historical stand-ins and random paths.
 
 Prices and alerts come from the riaguard CLI. Dollar balances are bookkeeping
@@ -141,29 +142,41 @@ def _price_args(spec: dict, params: dict, seed: int) -> dict:
 
 
 def load_market(client: EngineClient, specs: list[dict], workers: int) -> list[dict]:
+    from riaguard_sims.userdata import load_price_csv
+
     jobs = []
     for spec in specs:
-        if spec.get("close") is None:
+        if spec.get("close") is None and not spec.get("price_csv"):
             jobs.append({
                 "key": (spec["id"], "risky"),
                 "op": "data.synthetic_prices",
                 "args": _price_args(spec, spec["params"], spec["seed"]),
             })
+        if spec.get("input_csv"):
+            continue
         if spec.get("input_params") is not None:
             jobs.append({
                 "key": (spec["id"], "input"),
                 "op": "data.synthetic_prices",
                 "args": _price_args(spec, spec["input_params"], spec["input_seed"]),
             })
-    fetched = client.map_calls(jobs, workers)
+    fetched = client.map_calls(jobs, workers) if jobs else {}
     loaded = []
     for spec in specs:
         row = dict(spec)
-        if row.get("close") is None:
+        if row.get("price_csv"):
+            frame = load_price_csv(row["price_csv"])
+            row["close"] = frame["close"]
+            row["index"] = frame["index"]
+            row["series_label"] = "user file"
+        elif row.get("close") is None:
             frame = fetched[(row["id"], "risky")]["result"]
             row["close"] = frame["close"]
             row["index"] = frame["index"]
-        if row.get("input_params") is not None:
+        if row.get("input_csv"):
+            frame = load_price_csv(row["input_csv"])
+            row["input_close"] = _align_input(frame["close"], len(row["close"]))
+        elif row.get("input_params") is not None:
             frame = fetched[(row["id"], "input")]["result"]
             row["input_close"] = _align_input(frame["close"], len(row["close"]))
         else:

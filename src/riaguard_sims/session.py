@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """One recorded CLI step, and the finished simulation."""
 
 from __future__ import annotations

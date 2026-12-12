@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Dollar bookkeeping for the simulations.
 
 These helpers turn CLI price and return series into the persona's hypothetical

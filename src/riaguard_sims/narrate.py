@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Plain-language paragraphs that quote CLI JSON values."""
 
 from __future__ import annotations

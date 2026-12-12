@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Scenario registry. Specs are fixed in this package. Prices come from the CLI."""
 
 from __future__ import annotations

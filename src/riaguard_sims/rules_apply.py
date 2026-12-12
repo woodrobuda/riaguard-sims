@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Apply pre-registered rule grids. The reference file is not modified."""
 
 from __future__ import annotations

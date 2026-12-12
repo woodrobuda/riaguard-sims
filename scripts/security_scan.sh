@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 # Secret scan and dependency audit for this repository.
 # cargo audit is not run here: riaguard-sims has no Cargo.toml.
 # The Rust CLI is the pinned external riaguard binary, not a crate of this repo.

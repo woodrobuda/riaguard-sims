@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Open the self-contained explorer and check that it stays offline."""
 
 from pathlib import Path

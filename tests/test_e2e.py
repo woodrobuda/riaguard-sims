@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """End-to-end runs of both scenarios on both CLIs, plus compare mode."""
 
 from __future__ import annotations

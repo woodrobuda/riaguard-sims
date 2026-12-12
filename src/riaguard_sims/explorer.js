@@ -1,4 +1,5 @@
 /* Copyright 2026 Roy Woods. First-party explorer. No animation, no network. */
+/* SPDX-License-Identifier: Apache-2.0 */
 (function () {
   "use strict";
   const root = document.getElementById("app");

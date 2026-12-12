@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Withdrawal and stitch bookkeeping, with no CLI."""
 
 from riaguard_sims.portfolio import (

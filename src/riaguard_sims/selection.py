@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Score pre-registered grids on the selection seed only.
 
 This module refuses the holdout seed. It does not write holdout results.

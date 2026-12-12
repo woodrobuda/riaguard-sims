@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Fictional small-business simulation. All series come from the riaguard CLI."""
 
 from __future__ import annotations

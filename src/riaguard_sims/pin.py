@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """The riaguard revision CI installs. Tests themselves do not clone or download it."""
 
 RIAGUARD_GIT_URL = "https://github.com/woodrobuda/riaguard.git"

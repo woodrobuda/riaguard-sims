@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Static PNG and SVG charts. No animation."""
 
 from __future__ import annotations

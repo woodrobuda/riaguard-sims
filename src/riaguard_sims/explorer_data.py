@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Filter and sort study rows. The HTML explorer uses the same labels."""
 
 from __future__ import annotations

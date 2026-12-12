@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Build a .docx from a Markdown subset, using only the standard library."""
 
 from __future__ import annotations

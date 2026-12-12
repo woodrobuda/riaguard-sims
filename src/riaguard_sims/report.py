@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Write the study report: one HTML file, charts, and a results note."""
 
 from __future__ import annotations

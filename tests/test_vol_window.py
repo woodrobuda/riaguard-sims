@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Volatility is known only from returns that have already happened."""
 
 from riaguard_sims.rules_apply import _vol_at, weights_vol

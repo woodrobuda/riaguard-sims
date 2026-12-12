@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Client behavior against a fake CLI, so the test does not import riaguard."""
 
 import json

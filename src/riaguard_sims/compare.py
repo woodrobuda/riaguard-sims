@@ -1,4 +1,5 @@
 # Copyright 2026 Roy Woods
+# SPDX-License-Identifier: Apache-2.0
 """Compare two riaguard.cli.v1 responses within documented tolerances.
 
 The envelope field ``engine``, and any nested field named ``engine``, may
