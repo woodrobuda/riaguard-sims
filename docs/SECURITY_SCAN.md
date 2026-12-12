@@ -2,7 +2,9 @@
 
 Copyright 2026 Roy Woods
 
-Scan date: 2026-12-12. Re-ran after the comparison study was added (the explorer HTML and chart files were in the tree).
+Scan date: 2026-12-12. Re-ran after the multi-rule holdout, the analysis report, and the explorer were added.
+
+The filesystem scan covered the working tree, including `examples/study/explorer.html`, the analysis report, and the chart files (about 17 MB). The git scan covered history. Both reported no leaks. pip-audit, after upgrading pip to at least 26.2, reported no known vulnerabilities. `cargo-audit` 0.23.0 on the pinned riaguard lockfile (`/tmp/riaguard`, 204 crates) exited 0 with no vulnerabilities.
 
 This repository has no runtime third-party Python dependencies and no Cargo package. The Rust CLI it shells out to is the pinned riaguard binary (`e0bf58eeb3cf6dda26407eb0ea721ce2137772c6`), installed from GitHub. It is not vendored here.
 
@@ -17,7 +19,7 @@ gitleaks detect --source . --no-git --redact --no-banner --exit-code 1
 gitleaks detect --source . --redact --no-banner --exit-code 1
 ```
 
-The filesystem scan covered the working tree, including the explorer HTML and charts (about 29 MB on the re-run). The git scan covered history. Both reported no leaks.
+The filesystem scan covered the working tree, including the holdout explorer HTML, the analysis report, and the chart files (about 17 MB). The git scan covered history. Both reported no leaks.
 
 There are no API keys, tokens, private keys, or real account identifiers in the tree. Scenario dollars and seeds are fictional parameters.
 

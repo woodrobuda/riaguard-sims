@@ -41,4 +41,4 @@ Sequence risk, in this scenario, is the gap between the calendar-order ending ba
 
 One synthetic run is checked in at `examples/output/retiree/`.
 
-The side-by-side of ignoring alerts versus the pre-registered cash shift is a separate study. See `docs/workflows/comparison.md` and `examples/study/explorer.html`.
+The side-by-side of ignoring alerts versus the pre-registered rules is a separate study. See `docs/workflows/comparison.md`, `docs/ANALYSIS_REPORT.md`, and `examples/study/explorer.html`. The stress windows in that study are synthetic stand-ins.

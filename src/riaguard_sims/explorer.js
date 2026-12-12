@@ -89,12 +89,16 @@
     };
 
     root.innerHTML = [
-      "<p class='disclaimer'>Not financial advice. These are educational comparisons on synthetic stand-ins and seeded random paths. The rule was fixed before these results. Nothing here is an order.</p>",
+      "<p class='disclaimer'>Not financial advice. These are educational comparisons on synthetic stand-ins and seeded random paths. The rules were fixed before these results. Nothing here is an order.</p>",
       "<p class='stamp' id='stamp'></p>",
-      "<div class='tabs'><button type='button' data-scenario='business'>Small business</button><button type='button' data-scenario='retiree'>Retiree</button></div>",
+      "<h2>Rule comparison</h2>",
+      "<p>Every rule is listed, including the ones that lost. The stress windows are synthetic stand-ins, not a market tape.</p>",
+      "<div class='table-wrap'><table id='compare'></table></div>",
+      "<div class='controls'><label>Rule <select id='rule-pick'></select></label>",
+      "<div class='tabs'><button type='button' data-scenario='business'>Small business</button><button type='button' data-scenario='retiree'>Retiree</button></div></div>",
       "<section id='headlines'></section>",
       "<h2>Where the rule hurt</h2>",
-      "<p>This table opens on the paths where following the rule ended with less wealth than ignoring the alerts. That view stays available; it is not a hidden filter.</p>",
+      "<p>This table lists every path for the rule selected above, and it opens on the paths where that rule ended with less wealth than ignoring the alerts. A full timeline is stored for every synthetic stress window, every path where the money ran out, the 40 largest shortfalls, and 8 paths where the rule finished furthest ahead. Other rows still show the ending gap and the worst drop.</p>",
       "<div class='controls'>",
       "<label>Show <select id='mode'>",
       "<option value='hurt' selected>Where the rule hurt</option>",
@@ -151,25 +155,37 @@
       return "<label><input type='checkbox' data-overlay='" + item[0] + "'" + on + "> " + item[1] + "</label>";
     }).join("");
 
+    let currentRule = payload.default_rule;
+
     function pack() {
-      return payload.scenarios[scenario];
+      return payload.rules[currentRule][scenario];
+    }
+
+    function renderCompare() {
+      const rows = payload.table[scenario];
+      const head = "<tr><th>Rule</th><th>Point</th><th>Helped</th><th>Hurt</th><th>Ending gap median</th><th>p10</th><th>p90</th><th>Worst drop median</th><th>Baseline drop</th><th>Ruin rule</th><th>Moves median</th></tr>";
+      const body = rows.map(function (row) {
+        return "<tr data-rule='" + row.rule + "'><td>" + row.rule + "</td><td>" + row.point + "</td><td>" + (row.helped_rate * 100).toFixed(1) + "%</td><td>" + (row.hurt_rate * 100).toFixed(1) + "%</td><td>" + money(row.ending_gap.median) + "</td><td>" + money(row.ending_gap.p10) + "</td><td>" + money(row.ending_gap.p90) + "</td><td>" + pct(row.maxdd_rule.median) + "</td><td>" + pct(row.maxdd_base.median) + "</td><td>" + (row.ruin_rule_rate * 100).toFixed(1) + "%</td><td>" + row.moves_median + "</td></tr>";
+      }).join("");
+      document.getElementById("compare").innerHTML = head + body;
     }
 
     function headlines() {
       const packNow = pack();
       const stats = packNow.stats_random;
       const hist = packNow.stats_historical;
-      document.getElementById("stamp").textContent = "Rule " + payload.rule_id + " commit " + payload.rule_commit + " seed " + payload.seed + " random paths " + stats.n + " engine " + payload.engine;
+      document.getElementById("stamp").textContent = "Rule " + currentRule + " selection " + payload.selection_seed + " holdout " + payload.holdout_seed + " freeze " + payload.freeze_commit + " engine " + payload.engine + ". Stress windows are synthetic stand-ins.";
       document.getElementById("headlines").innerHTML = [
-        "<h2>Random paths</h2>",
+        "<h2>Random holdout paths</h2>",
         "<p>Helped (rule ended higher): " + rate(stats, "helped_rate") + ". Hurt (rule ended lower): " + rate(stats, "hurt_rate") + ". Ties: " + stats.tie + ".</p>",
         "<p>Ending gap, rule minus baseline, median " + spread(stats, "ending_gap") + ".</p>",
         "<p>Worst drop, baseline median " + pct(stats.maxdd_base.median) + " (p10 " + pct(stats.maxdd_base.p10) + ", p90 " + pct(stats.maxdd_base.p90) + "). Rule median " + pct(stats.maxdd_rule.median) + " (p10 " + pct(stats.maxdd_rule.p10) + ", p90 " + pct(stats.maxdd_rule.p90) + ").</p>",
-        "<p>Milder worst-drop on " + rate(stats, "milder_drawdown_rate") + ". Worse worst-drop on " + rate(stats, "worse_drawdown_rate") + ". Hurt and still a milder drop: " + stats.hurt_and_milder_drawdown + ".</p>",
+        "<p>Milder worst-drop on " + rate(stats, "milder_drawdown_rate") + ". Worse worst-drop on " + rate(stats, "worse_drawdown_rate") + ". Hurt and still a milder drop: " + stats.hurt_and_milder_drawdown + ". Median moves: " + stats.moves_median + ".</p>",
         "<p>Ruin, baseline " + rate(stats, "ruin_base_rate") + ". Ruin, rule " + rate(stats, "ruin_rule_rate") + ".</p>",
-        "<h2>Historical windows</h2>",
-        "<p>Helped " + hist.helped + ", hurt " + hist.hurt + ", of " + hist.n + ". These three windows are stand-ins, not a market tape.</p>"
+        "<h2>Synthetic stress stand-ins</h2>",
+        "<p>Helped " + hist.helped + ", hurt " + hist.hurt + ", of " + hist.n + ". These are synthetic stand-ins, not a market tape.</p>"
       ].join("");
+      renderCompare();
       drawHist();
     }
 
@@ -495,9 +511,37 @@
       renderTable();
     });
 
+    const rulePick = document.getElementById("rule-pick");
+    rulePick.innerHTML = payload.rule_order.map(function (ruleId) {
+      return "<option value='" + ruleId + "'" + (ruleId === currentRule ? " selected" : "") + ">" + ruleId + "</option>";
+    }).join("");
+    rulePick.addEventListener("change", function (event) {
+      currentRule = event.target.value;
+      selected = null;
+      document.getElementById("detail").hidden = true;
+      mode = "hurt";
+      document.getElementById("mode").value = "hurt";
+      headlines();
+      renderTable();
+    });
+    document.getElementById("compare").addEventListener("click", function (event) {
+      const row = event.target.closest("tr");
+      if (!row || !row.getAttribute("data-rule")) return;
+      currentRule = row.getAttribute("data-rule");
+      rulePick.value = currentRule;
+      selected = null;
+      document.getElementById("detail").hidden = true;
+      mode = "hurt";
+      document.getElementById("mode").value = "hurt";
+      headlines();
+      renderTable();
+    });
+
     headlines();
     renderTable();
-    const firstHurt = filterRows(pack().summaries, "hurt")[0];
+    const hurtRows = filterRows(pack().summaries, "hurt");
+    const withLine = hurtRows.filter(function (row) { return pack().timelines[row.id]; });
+    const firstHurt = withLine[0] || hurtRows[0];
     if (firstHurt) showDetail(firstHurt.id);
   }).catch((error) => {
     window.__explorerErrors.push(String(error));

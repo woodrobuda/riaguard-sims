@@ -38,4 +38,4 @@ The closing section, "What to consider next", compares the CLI figures with the 
 
 One synthetic run is checked in at `examples/output/business/`.
 
-The side-by-side of ignoring alerts versus the pre-registered cash shift is a separate study. See `docs/workflows/comparison.md` and `examples/study/explorer.html`.
+The side-by-side of ignoring alerts versus the pre-registered rules is a separate study. See `docs/workflows/comparison.md`, `docs/ANALYSIS_REPORT.md`, and `examples/study/explorer.html`. The stress windows in that study are synthetic stand-ins.

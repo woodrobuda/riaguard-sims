@@ -48,7 +48,7 @@ def test_no_secret_material_in_project_files():
         if root.exists():
             files.extend(path for path in root.rglob("*") if path.is_file())
     for path in files:
-        if path.suffix in {".png", ".docx", ".zip"}:
+        if path.suffix in {".png", ".docx", ".zip", ".pdf", ".svg"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for token in banned:

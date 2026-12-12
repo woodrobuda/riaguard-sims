@@ -11,9 +11,8 @@ import pytest
 
 from riaguard_sims.client import EngineClient
 from riaguard_sims.config import parse_command
-from riaguard_sims.explorer_data import missing_failure_timelines
 from riaguard_sims.report import summaries_differ
-from riaguard_sims.rule import RULE_COMMIT, load_rule
+from riaguard_sims.rule import load_rule
 from riaguard_sims.study import run_study
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,23 +28,36 @@ def _load():
     return json.loads(raw)
 
 
-def test_published_study_covers_failures_and_stamps_the_rule():
+def test_published_holdout_covers_extremes_and_stamps_the_freeze():
     payload = _load()
-    assert payload["rule_commit"] == RULE_COMMIT
-    assert payload["seed"] == 20261212
-    assert payload["rule"]["shift_share"] == 0.5
-    assert payload["rule"]["signal"] == {"name": "ema_cross", "params": [20, 80]}
+    assert payload["freeze_commit"] == "9aeb2f31a5a28d014b3221a61abb0896c35e819f"
+    assert payload["selection_seed"] == 30100000
+    assert payload["holdout_seed"] == 40100000
+    assert payload["default_rule"] == "fixed_share_on_direction"
+    assert "fixed_share_on_direction" in payload["rule_order"]
+    assert len(payload["rule_order"]) >= 5
     for scenario in ("business", "retiree"):
-        block = payload["scenarios"][scenario]
-        random_rows = [row for row in block["summaries"] if row["kind"] == "random"]
-        historical = [row for row in block["summaries"] if row["kind"] == "historical"]
-        assert len(random_rows) == 1000
-        assert len(historical) == 3
-        missing = missing_failure_timelines(block["summaries"], set(block["timelines"]))
-        assert missing == []
-        hurt = [row["id"] for row in block["summaries"] if row["hurt"]]
-        for path_id in hurt:
-            assert path_id in block["timelines"]
+        assert [row["rule"] for row in payload["table"][scenario]] == list(payload["rule_order"])
+        for rule_id in payload["rule_order"]:
+            block = payload["rules"][rule_id][scenario]
+            random_rows = [row for row in block["summaries"] if row["kind"] == "random"]
+            historical = [row for row in block["summaries"] if row["kind"] == "historical"]
+            assert len(random_rows) == 1000
+            assert len(historical) == 3
+            stored = set(block["timelines"])
+            for row in historical:
+                assert row["id"] in stored
+                assert row["series_label"] == "synthetic stand-in"
+            for row in block["summaries"]:
+                if row["ruin_base"] or row["ruin_rule"]:
+                    assert row["id"] in stored
+            worst = sorted(random_rows, key=lambda row: row["ending_gap"])[:40]
+            for row in worst:
+                assert row["id"] in stored
+    text = HTML.read_text(encoding="utf-8")
+    assert "http://" not in text
+    assert "https://" not in text
+    assert "docs/ANALYSIS_REPORT.md" in text
 
 
 @pytest.mark.e2e

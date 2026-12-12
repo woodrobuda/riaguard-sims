@@ -6,7 +6,9 @@ Synthetic-data simulations that drive [riaguard](https://github.com/woodrobuda/r
 
 This repository is private. It does not include a license file. riaguard itself stays read-only from here: nothing in this repo pushes to it.
 
-**Not financial advice.** The simulations analyze and alert only. They never place trades, never connect to a broker, and never recommend a security or a transaction. Harborline Supply and Jordan Hale are fictional. Every price series is synthetic.
+**Not financial advice.** The simulations analyze and alert only. They never place trades, never connect to a broker, and never recommend a security or a transaction. Harborline Supply and Jordan Hale are fictional. Random paths are synthetic. The 2000–02, 2008–09, and 2022 windows are synthetic stand-ins; the license check is in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
+The plain-language write-up of the rule comparison is [docs/ANALYSIS_REPORT.md](docs/ANALYSIS_REPORT.md), with the same text in `docs/ANALYSIS_REPORT.docx` and `docs/ANALYSIS_REPORT.pdf`. Those files are generated from `examples/study/holdout_results.json`. The one-file explorer is `examples/study/explorer.html`.
 
 ## Run
 

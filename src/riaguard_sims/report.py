@@ -68,13 +68,21 @@ def build_payload(rule: dict, studies: list[dict]) -> dict:
     }
 
 
+def _timeline_blocks(payload: dict):
+    if "rules" in payload:
+        for by_scenario in payload["rules"].values():
+            for block in by_scenario.values():
+                yield block
+        return
+    yield from payload["scenarios"].values()
+
+
 def compact_timelines(payload: dict) -> dict:
     """Round series used only for drawing. Summaries stay at full precision.
 
-    Full timelines are kept for every failure, but 600-plus paths of 500 bars
-    of full-precision JSON made a file too large to browse comfortably. Cents
-    for dollars and 1e-5 for drawdowns are enough to read a chart. The headline
-    medians are computed from the unrounded summaries.
+    Full timelines are kept for the documented subset. Cents for dollars and
+    1e-5 for drawdowns are enough to read a chart. The headline medians are
+    computed from the unrounded summaries.
     """
     series_digits = {
         "wealth_base": 2, "wealth_rule": 2,
@@ -83,7 +91,7 @@ def compact_timelines(payload: dict) -> dict:
         "weight_base": 4, "weight_rule": 4,
         "volatility": 4, "withdrawal": 2, "inflation": 5, "input_cost": 3,
     }
-    for block in payload["scenarios"].values():
+    for block in _timeline_blocks(payload):
         for timeline in block["timelines"].values():
             for key, digits in series_digits.items():
                 values = timeline.get(key)
@@ -100,9 +108,10 @@ def compact_timelines(payload: dict) -> dict:
                 for key, value in features.items():
                     if isinstance(value, float):
                         features[key] = round(value, 4)
+    payload.setdefault("storage", {})
     payload["storage"]["timeline_precision"] = (
         "Timeline series are rounded (wealth to cents, drawdowns to 1e-5) so the "
-        "one-file explorer can hold every failure. Summary statistics are not rounded."
+        "one-file explorer can be opened locally. Summary statistics are not rounded."
     )
     return payload
 
@@ -118,8 +127,9 @@ def write_html(payload: dict, dest: Path) -> None:
 <style>{_CSS}</style>
 </head>
 <body>
+<p class="stamp">Analysis report: <a href="../../docs/ANALYSIS_REPORT.md">docs/ANALYSIS_REPORT.md</a>. The same text is in the docx and pdf beside it.</p>
 <main id="app">
-<h1>Baseline versus the pre-registered rule</h1>
+<h1>Baseline versus the pre-registered rules</h1>
 </main>
 <script type="text/plain" id="boot">{blob}</script>
 <script>{_PAGE}</script>

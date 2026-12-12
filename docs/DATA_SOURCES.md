@@ -1,16 +1,27 @@
-# Copyright 2026 Roy Woods
-
 # Data sources
 
-The response rule does not read these series. They are the paths it is scored on.
+Copyright 2026 Roy Woods
 
-## What is not in this repository
+The response rules do not read a market tape. The stress windows below are **synthetic stand-ins**. They are labeled that way in the explorer, the charts, the results note, and the analysis report.
 
-Daily S&P 500 levels are copyrighted by S&P Dow Jones Indices. The FRED series `SP500` carries that copyright and says reproduction is prohibited without S&P's written permission. FRED's own terms say a copyrighted series still belongs to its owner, and the St. Louis Fed cannot give permission to redistribute it. This private repository does not include that tape, those index levels, or any other copyrighted market history.
+Retrieval date for the license check: 2026-12-12.
+
+## Terms that were read
+
+These pages were read on 2026-12-12. None of them clearly allows this private repository to keep a copy of the series.
+
+| Source | URL | What the terms say | Used? |
+|---|---|---|---|
+| FRED `SP500` | https://fred.stlouisfed.org/series/SP500 | The series notes say Copyright S&P Dow Jones Indices LLC. Reproduction of the S&P 500 in any form is prohibited except with the prior written permission of S&P. | No |
+| FRED legal terms | https://fred.stlouisfed.org/legal | A copyrighted series is owned by a third party. For anything other than personal, non-commercial use, the data owner must give permission. The Federal Reserve Bank of St. Louis cannot give that permission. | No |
+| Ken French data library | https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html | The page footer says Copyright Eugene F. Fama and Kenneth R. French. The U.S. series are generated from CRSP. The page does not grant redistribution into another repository. | No |
+| Robert Shiller online data | http://www.econ.yale.edu/~shiller/data.htm | The page says the monthly U.S. stock series is available for download. Prices are monthly averages of daily closing prices from the sources in Shiller's books. The page does not state a license that allows redistribution. | No |
+
+Daily data was not clearly allowed, and neither was committing the monthly Shiller or French files. The stress windows stay synthetic stand-ins.
 
 ## Published facts used as calibration targets
 
-The stand-ins are shaped to three published peak-to-trough declines and the weekdays between the published peak and trough dates. The figures below are the percent decline and the dates, not a price series. They are the figures in Yardeni Research, "S&P 500 Bear Markets Since 1928" (January 21, 2024), which cites Standard & Poor's for the underlying index. The same percents and dates are repeated in public bear-market tables.
+The stand-ins are shaped to three published peak-to-trough declines and the weekdays between the published peak and trough dates. The figures below are the percent decline and the dates, not a price series. They are the figures in Yardeni Research, "S&P 500 Bear Markets Since 1928" (January 21, 2024), which cites Standard & Poor's for the underlying index. The same percents and dates are repeated in public bear-market tables. This repository does not include the index levels.
 
 | Window | Peak date | Trough date | Published decline |
 |---|---|---|---|
@@ -28,8 +39,10 @@ The stand-ins are shaped to three published peak-to-trough declines and the week
 
 The rescaling changes the realized volatility of the decline. The study reports that realized volatility. It is not claimed to be a published realized-vol statistic. The noise sigmas are round inputs, not a copied volatility series.
 
-The input-cost overlay on the business paths is a separate `data.synthetic_prices` series from riaguard. The rule does not read it.
+The input-cost overlay on the business paths is a separate `data.synthetic_prices` series from riaguard. The rule does not read it. `stress.py` rebuilds the three stand-ins from the fixed seeds above. Tests do not download them.
 
 ## Random paths
 
-One thousand paths per scenario, seed 20261212, 504 bars from 2016-01-04, from riaguard `data.synthetic_prices`. Business paths use the reserve parameters already in `specs/business.json`. Retiree even paths use the calm parameters in `specs/retiree.json`. Odd paths use the stress parameters. Seeds are `20261212 + i`. Tests call the local CLI. They do not download prices.
+The original reference-rule sample is one thousand paths per scenario, seed 20261212, 504 bars from 2016-01-04, from riaguard `data.synthetic_prices`. Path i uses seed `20261212 + i`.
+
+The later rule comparison uses two other ranges, written down before any alternative rule was scored. Selection uses seed 30100000 (200 paths, through 30100199). Holdout uses seed 40100000 (1,000 paths, through 40100999). Those ranges do not overlap each other or the original sample. Business paths use the reserve parameters already in `specs/business.json`. Retiree even paths use the calm parameters in `specs/retiree.json`. Odd paths use the stress parameters. Tests call the local CLI. They do not download prices.

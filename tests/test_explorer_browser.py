@@ -52,10 +52,33 @@ def test_default_view_is_where_the_rule_hurt(page):
     assert tab.locator("#mode").input_value() == "hurt"
     visible = tab.evaluate("window.__explorer.visibleIds")
     hurt_ids = tab.evaluate(
-        "window.__explorer.payload.scenarios.business.summaries.filter(r => r.hurt).map(r => r.id)"
+        """(() => {
+          const payload = window.__explorer.payload;
+          const rule = payload.default_rule;
+          return payload.rules[rule].business.summaries.filter(row => row.hurt).map(row => row.id);
+        })()"""
     )
     assert sorted(visible) == sorted(hurt_ids)
     if hurt_ids:
         assert tab.locator("#detail").is_visible()
         body = tab.locator("#alerts").inner_text()
         assert "score=" in body or "No direction-change" in body
+
+
+def test_rule_table_lists_every_rule_and_switches(page):
+    tab, _requests, _errors = page
+    table = tab.locator("#compare").inner_text()
+    for rule_id in ("fixed_share_on_direction", "gradual_steps", "vol_scaled", "timed_reentry", "severity_gate"):
+        assert rule_id in table
+    tab.locator("#rule-pick").select_option("vol_scaled")
+    stamp = tab.locator("#stamp").inner_text()
+    assert "vol_scaled" in stamp
+    assert tab.locator("#mode").input_value() == "hurt"
+    visible = tab.evaluate("window.__explorer.visibleIds")
+    hurt_ids = tab.evaluate(
+        """(() => {
+          const payload = window.__explorer.payload;
+          return payload.rules.vol_scaled.business.summaries.filter(row => row.hurt).map(row => row.id);
+        })()"""
+    )
+    assert sorted(visible) == sorted(hurt_ids)

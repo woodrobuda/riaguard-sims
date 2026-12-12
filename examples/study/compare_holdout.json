@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "differences": [],
+  "riaguard_commit": "e0bf58eeb3cf6dda26407eb0ea721ce2137772c6",
+  "freeze_commit": "9aeb2f31a5a28d014b3221a61abb0896c35e819f",
+  "selection_seed": 30100000,
+  "holdout_seed": 40100000,
+  "paths": 1000,
+  "engine": "python"
+}
