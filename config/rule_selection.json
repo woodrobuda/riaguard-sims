@@ -1,0 +1,13 @@
+{
+  "id": "rule_selection_protocol",
+  "reference_rule": "fixed_share_on_direction",
+  "reference_commit": "19d9d37b3c44bff0382aed079de221f173ea207a",
+  "selection_seed": 20261213,
+  "holdout_seed": 20261214,
+  "selection_paths": 200,
+  "holdout_paths": 1000,
+  "n_bars": 504,
+  "start": "2016-01-04",
+  "criterion": "For each alternative rule, choose the grid point with the highest average, across business and retiree, of the median ending gap (rule ending wealth minus baseline). Tie-break: higher average of the median maxdd_gap (a larger value is a milder worst drop). Second tie-break: the earlier grid point in the rule file.",
+  "note": "The holdout seed is not used until after the chosen parameters are frozen in their own commit. The reference rule is not re-selected. Grids are not expanded after each rule file is committed."
+}
