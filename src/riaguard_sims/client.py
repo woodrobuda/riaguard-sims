@@ -66,3 +66,17 @@ class EngineClient:
                 f"{self.name} CLI {op} failed (exit {proc.returncode}): {err}"
             )
         return body
+
+    def map_calls(self, jobs: list[dict], workers: int = 4) -> dict:
+        """Run many CLI calls. Each job has ``key``, ``op``, and ``args``."""
+        from concurrent.futures import ThreadPoolExecutor
+
+        if not jobs:
+            return {}
+
+        def run(job: dict):
+            return job["key"], self.call(job["op"], job.get("args") or {})
+
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            pairs = list(pool.map(run, jobs))
+        return dict(pairs)

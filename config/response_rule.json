@@ -1,0 +1,79 @@
+{
+  "id": "fixed_share_on_direction",
+  "frozen": true,
+  "note": "Pre-registered before any study results. Tests compare this file with the commit that introduced it. Do not edit it to improve results.",
+  "signal": {
+    "name": "ema_cross",
+    "params": [20, 80]
+  },
+  "shift_share": 0.5,
+  "delay_bars": 1,
+  "cash_annual_rate": 0.02,
+  "inflation_annual": 0.025,
+  "vol_window": 21,
+  "periods_per_year": 252,
+  "costs": {
+    "commission_bps": 1.0,
+    "half_spread_bps": 1.0,
+    "slippage_bps": 2.0
+  },
+  "definitions": {
+    "helped": "rule_ending_wealth > baseline_ending_wealth",
+    "hurt": "rule_ending_wealth < baseline_ending_wealth",
+    "tie": "rule_ending_wealth == baseline_ending_wealth",
+    "milder_drawdown": "rule_max_drawdown > baseline_max_drawdown",
+    "worse_drawdown": "rule_max_drawdown < baseline_max_drawdown",
+    "middle_bar": "bar where the baseline wealth drawdown is worst"
+  },
+  "business": {
+    "starting_wealth": 600000,
+    "starting_risky_weight": 0.7,
+    "monthly_outflow": 22000,
+    "risky": {
+      "mu": 0.0004,
+      "sigma": 0.012,
+      "cycle_period": 60,
+      "cycle_amp": 0.0
+    },
+    "input_cost": {
+      "mu": 0.00005,
+      "sigma": 0.016,
+      "cycle_period": 48,
+      "cycle_amp": 0.03,
+      "seed_offset": 1000003
+    }
+  },
+  "retiree": {
+    "starting_wealth": 800000,
+    "starting_risky_weight": 1.0,
+    "annual_withdrawal": 36000,
+    "even_paths": {
+      "mu": 0.00045,
+      "sigma": 0.008,
+      "cycle_period": 60,
+      "cycle_amp": 0.0
+    },
+    "odd_paths": {
+      "mu": -0.00015,
+      "sigma": 0.022,
+      "cycle_period": 40,
+      "cycle_amp": 0.02
+    }
+  },
+  "random_paths": {
+    "count": 1000,
+    "seed": 20261212,
+    "n_bars": 504,
+    "start": "2016-01-04"
+  },
+  "explorer": {
+    "full_timeline_extra_cap": 24,
+    "always_store_full_timeline": [
+      "every hurt path",
+      "every ruin path",
+      "best and worst ending wealth",
+      "worst baseline drawdown",
+      "every historical window"
+    ]
+  }
+}

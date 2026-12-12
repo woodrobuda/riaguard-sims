@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import shlex
+import subprocess
 import sys
 from pathlib import Path
 
@@ -14,7 +15,19 @@ from riaguard_sims.config import load_config
 from riaguard_sims.docxgen import markdown_to_docx
 from riaguard_sims.pin import RIAGUARD_COMMIT
 from riaguard_sims.render import render_markdown, render_transcript, result_to_json
+from riaguard_sims.report import (
+    build_payload,
+    compact_timelines,
+    summaries_differ,
+    write_charts,
+    write_html,
+    write_results_md,
+)
+from riaguard_sims.rule import load_rule
+from riaguard_sims.rules_apply import list_alternative_rules
 from riaguard_sims.scenarios import run_scenario
+from riaguard_sims.selection import prepare_selection, score_grid
+from riaguard_sims.study import run_study
 from riaguard_sims.tolerances import tolerance_for
 
 
@@ -145,7 +158,168 @@ def _build_parser() -> argparse.ArgumentParser:
     doc = sub.add_parser("manual-docx", parents=[common], help="Write docs/USER_MANUAL.docx from docs/USER_MANUAL.md")
     doc.add_argument("--markdown", type=Path, default=Path("docs/USER_MANUAL.md"))
     doc.add_argument("--docx", type=Path, default=Path("docs/USER_MANUAL.docx"))
+
+    study = sub.add_parser("study", parents=[common], help="Run the pre-registered rule on historical and random paths")
+    study.add_argument("--paths", type=int, default=None, help="Random paths per scenario. Default is the pre-registered count.")
+    study.add_argument("--workers", type=int, default=8)
+    study.add_argument("--compare", action="store_true", help="Run Python and Rust and diff the summaries")
+
+    select = sub.add_parser("select-rules", parents=[common], help="Score rule grids on the selection seed only")
+    select.add_argument("--paths", type=int, default=None)
+    select.add_argument("--workers", type=int, default=8)
+
+    holdout = sub.add_parser("holdout", parents=[common], help="Score frozen rules on the holdout seed")
+    holdout.add_argument("--workers", type=int, default=8)
+    holdout.add_argument("--compare", action="store_true", help="Run Python and Rust and diff the summaries")
+    holdout.add_argument("--report", type=Path, default=None, help="Also write the analysis report into this directory")
+
+    report = sub.add_parser("analysis-report", parents=[common], help="Write the analysis report from holdout JSON")
+    report.add_argument("--results", type=Path, required=True)
     return parser
+
+
+def _freeze_commit() -> str:
+    root = Path(__file__).resolve().parents[2]
+    status = subprocess.check_output(
+        ["git", "status", "--porcelain", "--", "config/rules_frozen.json"],
+        cwd=root,
+        text=True,
+    )
+    if status.strip():
+        raise SystemExit("config/rules_frozen.json must be committed before a holdout is scored")
+    commit = subprocess.check_output(
+        ["git", "log", "-1", "--format=%H", "--", "config/rules_frozen.json"],
+        cwd=root,
+        text=True,
+    ).strip()
+    if not commit:
+        raise SystemExit("config/rules_frozen.json has no commit")
+    return commit
+
+
+def _holdout(config, args) -> int:
+    from riaguard_sims.analysis import load_results, render_summary, write_analysis
+    from riaguard_sims.campaign import compare_holdouts, explorer_payload, load_frozen, report_results, run_holdout
+
+    commit = _freeze_commit()
+    engines = ["python", "rust"] if args.compare else [config.engine]
+    by_engine = {}
+    for name in engines:
+        print(f"holdout engine={name}", flush=True)
+        by_engine[name] = run_holdout(config.client(name), args.workers)
+    published_name = "python" if "python" in by_engine else config.engine
+    differences = []
+    if args.compare:
+        differences = compare_holdouts(by_engine["python"], by_engine["rust"])
+    compare = {"compare_ok": not differences, "differences": differences}
+    results = report_results(by_engine[published_name], load_frozen(), commit, compare)
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    results_path = out / "holdout_results.json"
+    results_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    loaded = load_results(results_path)
+    (out / "RESULTS.md").write_text(render_summary(loaded), encoding="utf-8")
+    payload = explorer_payload(by_engine[published_name], commit)
+    compact_timelines(payload)
+    write_html(payload, out / "explorer.html")
+    report = {
+        "ok": compare["compare_ok"],
+        "differences": differences,
+        "riaguard_commit": RIAGUARD_COMMIT,
+        "freeze_commit": commit,
+        "selection_seed": loaded["selection_seed"],
+        "holdout_seed": loaded["holdout_seed"],
+        "paths": loaded["holdout_paths"],
+        "engine": published_name,
+    }
+    (out / "compare_holdout.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(results_path)
+    print(out / "explorer.html")
+    if args.report is not None:
+        written = write_analysis(loaded, args.report)
+        for path in written.values():
+            print(path)
+    return 0 if compare["compare_ok"] else 1
+
+
+def _analysis_report(args) -> int:
+    from riaguard_sims.analysis import load_results, write_analysis
+
+    written = write_analysis(load_results(args.results), args.out)
+    for path in written.values():
+        print(path)
+    return 0
+
+
+def _select_rules(config, args) -> int:
+    client = config.client()
+    protocol, prepared = prepare_selection(client, args.workers, args.paths)
+    if protocol["holdout_seed"] in {row["seed"] for rows in prepared.values() for row in rows}:
+        raise SystemExit("holdout seed leaked into the selection paths")
+    ranking = []
+    for rule in list_alternative_rules():
+        print(f"scoring {rule['id']}", flush=True)
+        ranking.extend(score_grid(prepared, rule))
+    chosen = {}
+    for rule in list_alternative_rules():
+        points = [row for row in ranking if row["rule"] == rule["id"]]
+        chosen[rule["id"]] = points[0]
+    payload = {"protocol": protocol, "ranking": ranking, "chosen": chosen, "engine": client.name}
+    args.out.mkdir(parents=True, exist_ok=True)
+    dest = args.out / "selection.json"
+    dest.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(dest)
+    for rule_id, row in chosen.items():
+        print(f"chosen {rule_id} {row['point']} score={row['score']:.2f}", flush=True)
+    return 0
+
+
+def _study(config, args) -> int:
+    rule = load_rule()
+    if args.paths is not None:
+        rule = json.loads(json.dumps(rule))
+        rule["random_paths"]["count"] = args.paths
+    engines = ["python", "rust"] if args.compare else [config.engine]
+    by_engine: dict[str, dict] = {}
+    for name in engines:
+        client = config.client(name)
+        by_engine[name] = {}
+        for scenario in SCENARIOS:
+            print(f"study {scenario} engine={name} paths={rule['random_paths']['count']}", flush=True)
+            by_engine[name][scenario] = run_study(
+                client, scenario, paths=rule["random_paths"]["count"], workers=args.workers, rule=rule,
+            )
+    reference_name = "python" if "python" in by_engine else config.engine
+    payload = build_payload(rule, [by_engine[reference_name][name] for name in SCENARIOS])
+    out = args.out
+    out.mkdir(parents=True, exist_ok=True)
+    html_path = out / "explorer.html"
+    compact_timelines(payload)
+    write_html(payload, html_path)
+    write_results_md(payload, out / "RESULTS.md")
+    charts = write_charts(payload, out / "charts")
+    print(html_path)
+    for chart in charts:
+        print(chart)
+    if args.compare:
+        problems = []
+        for scenario in SCENARIOS:
+            problems.extend(summaries_differ(
+                by_engine["python"][scenario]["summaries"],
+                by_engine["rust"][scenario]["summaries"],
+            ))
+        report = {
+            "ok": not problems,
+            "differences": problems,
+            "riaguard_commit": RIAGUARD_COMMIT,
+            "rule_commit": payload["rule_commit"],
+            "seed": payload["seed"],
+            "paths": rule["random_paths"]["count"],
+        }
+        (out / "compare.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(out / "compare.json")
+        return 1 if problems else 0
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -169,6 +343,14 @@ def main(argv: list[str] | None = None) -> int:
         markdown_to_docx(args.markdown.read_text(encoding="utf-8"), args.docx)
         print(args.docx)
         return 0
+    if args.command == "select-rules":
+        return _select_rules(config, args)
+    if args.command == "holdout":
+        return _holdout(config, args)
+    if args.command == "analysis-report":
+        return _analysis_report(args)
+    if args.command == "study":
+        return _study(config, args)
     if args.command == "run":
         result = run_scenario(args.scenario, config.client())
         dest = _write_scenario(result, args.out)

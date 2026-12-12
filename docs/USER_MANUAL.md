@@ -193,6 +193,18 @@ On the checked-in reports, business matched 25 of 25 steps and retiree matched 2
 
 Compare mode does not replace reading the narrative. It only tells you whether the two CLIs agreed.
 
+## Side-by-side rules
+
+`docs/RESPONSE_RULE.md` and `config/response_rule.json` were committed before any comparison, in `19d9d37b3c44bff0382aed079de221f173ea207a`. That reference rule moves half of the risky sleeve to cash on a down-cross and back on an up-cross, one bar later. It was not re-tuned. The baseline ignores alerts. Helped means the rule ended with more wealth. Hurt means it ended with less. A milder worst drop does not erase a lower ending.
+
+Four alternative grids were each committed before they were scored: gradual steps, volatility-scaled exposure, re-entry with a time limit or a faster signal, and an alert-severity threshold. The files are under `config/rules/` and `docs/rules/`. A selection seed (`30100000`, 200 paths) chose one grid point per alternative rule. That choice was frozen before the holdout seed (`40100000`, 1,000 paths) was scored. The two ranges do not overlap the original sample.
+
+The original reference-rule sample, seed `20261212`, is unchanged. Business: helped 306 (30.6%), hurt 688 (68.8%), ties 6, ending-gap median -$16,718. Retiree: helped 376 (37.6%), hurt 608 (60.8%), ties 16, ending-gap median -$17,727. Python and Rust agreed (`examples/study/compare.json`). Those figures are not the multi-rule holdout.
+
+The holdout headlines, including the rules that lost, are in `docs/ANALYSIS_REPORT.md` (also `.docx` and `.pdf`). That report is generated from `examples/study/holdout_results.json`. Do not type its figures by hand. The 2000–02, 2008–09, and 2022 windows are synthetic stand-ins. Ken French, Robert Shiller's monthly file, and FRED `SP500` were read on 2026-12-12 and not copied in. See `docs/DATA_SOURCES.md`.
+
+Open `examples/study/explorer.html`. It is one file, with no network loads and no animation. A comparison table lists every rule. The path table opens on **Where the rule hurt** for the selected rule. Switching the rule switches the paths. Zoom, pan, a date range, a linear or log wealth scale, and start / middle / end jumps are on the timeline. Factor checkboxes cover alerts, the stress window, drawdown, volatility, cash runway, withdrawals, inflation, and the input-cost index. Hover shows the values. A stored timeline lists each alert's score, threshold, and EMA values. Summaries cover every path. Full timelines cover the synthetic stress windows, ruin paths, the 40 largest shortfalls, and 8 of the largest gains.
+
 ## Tests
 
 ```bash
@@ -226,4 +238,7 @@ End-to-end tests, marked `e2e`, run both scenarios on both CLIs and run compare 
 | `src/riaguard_sims/tolerances.py` | Parity tolerances used by compare mode |
 | `docs/workflows/` | Workflow descriptions |
 | `examples/output/` | One Python run of each scenario, and the compare reports |
+| `examples/study/explorer.html` | Interactive comparison, one file, no network |
+| `config/response_rule.json` | Pre-registered response rule |
+| `docs/DATA_SOURCES.md` | Why the stress windows are synthetic stand-ins |
 | `scripts/install_riaguard.sh` | Pinned install of both CLIs |

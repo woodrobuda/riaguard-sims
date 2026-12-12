@@ -37,3 +37,5 @@ Open `narrative.md` first. Backticked `name=value` tokens are the JSON encoding 
 The closing section, "What to consider next", compares the CLI figures with the planning note. It is educational. It is not an order and not financial advice.
 
 One synthetic run is checked in at `examples/output/business/`.
+
+The side-by-side of ignoring alerts versus the pre-registered rules is a separate study. See `docs/workflows/comparison.md`, `docs/ANALYSIS_REPORT.md`, and `examples/study/explorer.html`. The stress windows in that study are synthetic stand-ins.
