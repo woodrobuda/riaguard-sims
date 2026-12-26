@@ -176,6 +176,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     report = sub.add_parser("analysis-report", parents=[common], help="Write the analysis report from holdout JSON")
     report.add_argument("--results", type=Path, required=True)
+
+    validate = sub.add_parser("validate", parents=[common], help="Run the two presentation validation examples")
+    validate.add_argument("--report", type=Path, default=None, help="Also write docs/VALIDATION_REPORT and charts")
     return parser
 
 
@@ -350,6 +353,13 @@ def main(argv: list[str] | None = None) -> int:
         return _holdout(config, args)
     if args.command == "analysis-report":
         return _analysis_report(args)
+    if args.command == "validate":
+        from riaguard_sims.validation.run import run_validation
+
+        run_validation(config.client(), args.out, args.report)
+        print(args.out / "results.json")
+        print(args.out / "explorer.html")
+        return 0
     if args.command == "study":
         return _study(config, args)
     if args.command == "run":
