@@ -31,6 +31,17 @@ The 2000–02, 2008–09, and 2022 windows are **synthetic stand-ins**, shaped t
 
 The full write-up is [docs/ANALYSIS_REPORT.md](docs/ANALYSIS_REPORT.md) ([PDF](docs/ANALYSIS_REPORT.pdf)). The one-file explorer is [examples/study/explorer.html](examples/study/explorer.html). It opens on the paths where the selected rule hurt, and it does not load a script or a font from the network. To score your own licensed prices, read [docs/BRING_YOUR_OWN_DATA.md](docs/BRING_YOUR_OWN_DATA.md).
 
+## Validation examples
+
+Two presentation examples show how riaguard's cost-aware, anti-overfitting audit catches strategies that fail after realistic costs or after a disjoint holdout.
+
+- **Example A** is the cost-drag reality check: high-turnover sleeves that look fine at 0× and fail at 1×, contrasted with a low-turnover SMA overlay whose smaller drawdown comes from cash.
+- **Example B** is the Calmar-versus-Sharpe walk-forward audit, with PBO, DSR, and a pre-deployment checklist.
+
+Empirical 2010–2026 figures are cited from riaguard PR #5. The live runs use seeded synthetic paths so the examples stay reproducible offline. The write-up is [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) ([PDF](docs/VALIDATION_REPORT.pdf)). The explorer is [examples/validation/explorer.html](examples/validation/explorer.html). The advisor workflow is [docs/validation/WORKFLOW.md](docs/validation/WORKFLOW.md). Reproduce with [docs/validation/REPRODUCE.md](docs/validation/REPRODUCE.md).
+
+**Analysis, not financial advice.**
+
 ## Run
 
 Install the pinned riaguard command-line tools with `scripts/install_riaguard.sh`, then:
@@ -39,6 +50,7 @@ Install the pinned riaguard command-line tools with `scripts/install_riaguard.sh
 python -m riaguard_sims run business --engine python --out output
 python -m riaguard_sims run retiree --engine rust --out output
 python -m riaguard_sims holdout --compare --out examples/study
+python -m riaguard_sims validate --engine python --out examples/validation --report docs
 ```
 
 `run` writes a narrative of the fictional synthetic scenario. `holdout` scores the frozen rules on the held-out synthetic paths. Install notes are in [docs/USER_MANUAL.md](docs/USER_MANUAL.md).
